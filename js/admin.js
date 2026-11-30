@@ -346,9 +346,39 @@ async function ghPut(token, path, b64content, message, sha) {
   var r = await fetch("https://api.github.com/repos/" + REPO_OWNER + "/" + REPO_NAME + "/contents/" + path, { method: "PUT", headers: ghHeaders(token), body: JSON.stringify(body) });
   if (!r.ok) {
     var t = await r.text();
+    if (r.status === 403) {
+      throw new Error(path + " আপলোড হয়নি (403): GitHub বলছে এই টোকেন দিয়ে লেখা যাবে না — \"Resource not accessible by personal access token\"।\n\nএর মানে টোকেনটি আছে, কিন্তু অনুমতি নেই। নতুন টোকেন বানান:\n1. https://github.com/settings/tokens?type=beta খুলুন\n2. Generate new token → Fine-grained token\n3. Repository access: Only select repositories → ROVIXANE/imran-rafi বেছে নিন (All repositories নয়, অন্য রিপো নয়)\n4. Repository permissions: Contents → Read and write বেছে নিন (শুধু Read দিলে এই 403-ই আসবে)\n5. Expiration: 90 days দিন, Generate token চাপুন, নতুন টোকেনটি কপি করে এখানে বসান\n\nপুরনো টোকেনটি মুছে ফেলুন — ওটা দিয়ে আর হবে না।");
+    }
+    if (r.status === 401) {
+      throw new Error(path + " আপলোড হয়নি (401): টোকেনটি ভুল বা মেয়াদ শেষ। নতুন টোকেন বানিয়ে বসান।");
+    }
     throw new Error(path + " আপলোড হয়নি (" + r.status + "): " + t.slice(0, 200));
   }
   return r.json();
+}
+async function checkToken() {
+  var token = document.getElementById("ghToken").value.trim();
+  var log = document.getElementById("publishLog");
+  log.textContent = "";
+  function say(s) { log.textContent += s + "\n"; }
+  if (!token) { say("আগে টোকেনের ঘরে টোকেনটি বসান, তারপর “টোকেন চেক করুন” চাপুন।"); return; }
+  try { localStorage.setItem(TOKEN_KEY, token); } catch (e) {}
+  say("টোকেন চেক হচ্ছে…");
+  try {
+    var u = await fetch("https://api.github.com/user", { headers: ghHeaders(token) });
+    if (u.status === 401) { say("✗ টোকেনটি ভুল বা মেয়াদ শেষ (401)। নতুন টোকেন বানান।"); return; }
+    if (!u.ok) { say("✗ টোকেন চেক করা যায়নি (" + u.status + ")।"); return; }
+    var uj = await u.json();
+    say("✓ টোকেনটি ঠিক আছে — লগইন: @" + (uj.login || "?"));
+    if (uj.login && uj.login !== REPO_OWNER) say("⚠ সাবধান: এই টোকেনটি @" + uj.login + " অ্যাকাউন্টের, কিন্তু রিপোটি @" + REPO_OWNER + "-এর। ROVIXANE অ্যাকাউন্ট দিয়ে টোকেন বানাতে হবে।");
+    var r = await fetch("https://api.github.com/repos/" + REPO_OWNER + "/" + REPO_NAME + "/contents/index.html", { headers: ghHeaders(token) });
+    if (r.status === 404) { say("✗ রিপোটি পাওয়া যায়নি (404) — টোকেনে এই রিপোর অ্যাকসেস নেই। নতুন টোকেনে Only select repositories → ROVIXANE/imran-rafi বেছে নিন।"); return; }
+    if (r.status === 403) { say("✗ এই রিপো পড়া যাচ্ছে না (403) — টোকেনে রিপোর অ্যাকসেস নেই। নতুন টোকেনে ROVIXANE/imran-rafi বেছে নিন।"); return; }
+    if (!r.ok) { say("✗ রিপো চেক করা যায়নি (" + r.status + ")।"); return; }
+    say("✓ রিপোটি পড়া যাচ্ছে।\nএবার “GitHub-এ প্রকাশ করুন” চাপুন। যদি আবার 403 আসে, তার মানে Contents-এ শুধু Read আছে, Read and write নেই — তখন নতুন টোকেনে Contents → Read and write দিতেই হবে।");
+  } catch (e) {
+    say("✗ চেক করা যায়নি: " + e.message);
+  }
 }
 async function publishToGitHub() {
   var token = document.getElementById("ghToken").value.trim();
@@ -389,7 +419,7 @@ async function publishToGitHub() {
     if (!photoFiles.length) say("• কোনো নতুন ছবি ছিল না");
     say("\nসব শেষ! ১–২ মিনিট পরে https://rovixane.github.io/imran-rafi/ রিফ্রেশ করে দেখুন।");
   } catch (e) {
-    say("✗ সমস্যা হয়েছে: " + e.message + "\nটোকেনটি ঠিক আছে কি না, আর Contents: Read and write অনুমতি আছে কি না দেখুন।");
+    say("✗ সমস্যা হয়েছে: " + e.message + "\n\nআগে “টোকেন চেক করুন” চাপুন — সেটা বলে দেবে টোকেনটি ঠিক আছে কি না। 403 মানেই Contents-এ Read and write অনুমতি নেই।");
   }
 }
 
@@ -479,6 +509,7 @@ document.addEventListener("DOMContentLoaded", function () {
     } catch (e) { setStatus("ডাউনলোড হয়নি: " + e.message); }
   });
   document.getElementById("publishBtn").addEventListener("click", publishToGitHub);
+  document.getElementById("checkTokenBtn").addEventListener("click", checkToken);
   document.getElementById("clearTokenBtn").addEventListener("click", function () {
     try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
     document.getElementById("ghToken").value = "";

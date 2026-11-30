@@ -140,8 +140,10 @@
         <input id="ghToken" type="password" autocomplete="off" placeholder="ghp_... / github_pat_...">
         <div class="actions">
           <button class="btn btn-primary" id="publishBtn" type="button">🚀 GitHub-এ প্রকাশ করুন</button>
+          <button class="btn btn-ghost" id="checkTokenBtn" type="button">🔍 টোকেন চেক করুন</button>
           <button class="btn btn-ghost" id="clearTokenBtn" type="button">টোকেন মুছুন</button>
         </div>
+        <p style="color:#6f5f4c;font-size:15px">আগে “টোকেন চেক করুন” চাপুন — টোকেনটি ঠিক আছে কি না, আর এই রিপোতে লেখার অনুমতি আছে কি না, সেটা বলে দেবে। 403 এলে নতুন টোকেন বানাতে হবে: <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">github.com/settings/tokens?type=beta</a> — সেখানে Repository access: Only select repositories → <strong>ROVIXANE/imran-rafi</strong>, Permissions: <strong>Contents → Read and write</strong> (শুধু Read নয়), Expiration: 90 days বা No expiration।</p>
         <div id="publishLog"></div>
         <hr style="border:0;border-top:1px solid #e6d9bf;margin:22px 0">
         <div class="actions">
