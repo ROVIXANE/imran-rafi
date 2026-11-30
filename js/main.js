@@ -10,6 +10,7 @@ var I18N = {
     "hero.lead": "আমি ইলেকট্রনিক্স ভালোবাসি — মাইক্রোকন্ট্রোলার, সেন্সর আর ওয়েব দিয়ে এমন জিনিস বানাই যা বাস্তবে কাজ করে। স্মার্ট IR রিমোট থেকে দোকানের POS সিস্টেম — আইডিয়া থেকে ব্যবহারযোগ্য প্রোডাক্ট, এটাই আমার কাজ।",
     "hero.cta1": "প্রজেক্ট দেখুন", "hero.cta2": "যোগাযোগ করুন",
     "hero.location": "বাংলাদেশ",
+    "hero.s1": "ওপেন-সোর্স প্রজেক্ট", "hero.s2": "গ্যালারি ছবি", "hero.s3": "টেকনোলজি", "hero.badge": "কাজের জন্য উপলব্ধ",
     "hero.photoAlt": "ইমরান রাফি — অন্ধকারে নাটকীয় আলোয় সাইড প্রোফাইল",
     "about.title": "আমার সম্পর্কে",
     "about.sub": "ইলেকট্রনিক্স দিয়ে শুরু, ওয়েব দিয়ে শেষ — দুটোই আমার হাতের কাজ।",
@@ -61,6 +62,7 @@ var I18N = {
     "hero.lead": "I love electronics — I build real, working things with microcontrollers, sensors and the web. From smart IR remotes to a shop's POS system, I turn ideas into products you can actually use.",
     "hero.cta1": "See my projects", "hero.cta2": "Get in touch",
     "hero.location": "Bangladesh",
+    "hero.s1": "Open-source projects", "hero.s2": "Gallery photos", "hero.s3": "Technologies", "hero.badge": "Available for work",
     "hero.photoAlt": "Imran Rafi — side profile in dramatic dark light",
     "about.title": "About Me",
     "about.sub": "Starting with electronics, finishing with the web — I do both.",
@@ -152,6 +154,70 @@ document.addEventListener("DOMContentLoaded", function () {
 
   var year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
+
+  // Header shadow on scroll
+  var header = document.querySelector("header");
+  function onScroll() { if (header) header.classList.toggle("scrolled", window.scrollY > 10); }
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  // Marquee: duplicate track for a seamless loop
+  var mt = document.getElementById("marqueeTrack");
+  if (mt) mt.innerHTML += mt.innerHTML;
+
+  // Animated counters
+  function animateCount(el) {
+    var target = parseInt(el.getAttribute("data-count"), 10) || 0;
+    var start = null, dur = 1200;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  var counters = document.querySelectorAll(".count");
+  if ("IntersectionObserver" in window) {
+    var cio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { animateCount(e.target); cio.unobserve(e.target); } });
+    }, { threshold: 0.5 });
+    counters.forEach(function (c) { cio.observe(c); });
+  } else { counters.forEach(animateCount); }
+
+  // Cursor glow + hero parallax + card tilt (fine pointers only)
+  var finePointer = window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches;
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (finePointer && !reduced) {
+    var glow = document.getElementById("glow");
+    document.addEventListener("mousemove", function (e) {
+      if (glow) { glow.style.left = e.clientX + "px"; glow.style.top = e.clientY + "px"; }
+    }, { passive: true });
+    var heroPhoto = document.getElementById("heroPhoto");
+    if (heroPhoto) {
+      heroPhoto.addEventListener("mousemove", function (e) {
+        var r = heroPhoto.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        heroPhoto.style.transform = "perspective(900px) rotateY(" + (x * 6) + "deg) rotateX(" + (-y * 6) + "deg)";
+      });
+      heroPhoto.addEventListener("mouseleave", function () { heroPhoto.style.transform = ""; });
+    }
+    document.querySelectorAll(".project").forEach(function (card) {
+      card.addEventListener("mousemove", function (e) {
+        var r = card.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = "perspective(800px) rotateY(" + (x * 7) + "deg) rotateX(" + (-y * 7) + "deg) translateY(-6px)";
+      });
+      card.addEventListener("mouseleave", function () { card.style.transform = ""; });
+    });
+    document.querySelectorAll(".skill-card").forEach(function (card) {
+      card.addEventListener("mousemove", function (e) {
+        var r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100) + "%");
+        card.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100) + "%");
+      });
+    });
+  }
 
   // Scroll reveal animations — staggered, professional fade-up
   var revealEls = document.querySelectorAll(".skill-card, .project, .contact-card, .gallery figure, section h2, .section-sub");

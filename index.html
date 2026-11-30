@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div class="glow" id="glow" aria-hidden="true"></div>
   <a class="skip" href="#main" data-i18n="skip">মূল কনটেন্টে যান</a>
   <header>
     <div class="container nav">
@@ -61,12 +62,20 @@
             <a href="mailto:rmd734412@gmail.com">rmd734412@gmail.com</a>
             <a href="https://github.com/ROVIXANE">GitHub</a>
           </p>
+          <div class="stats" aria-label="Portfolio stats">
+            <div class="stat"><b><span class="count" data-count="5">0</span>+</b><span data-i18n="hero.s1">ওপেন-সোর্স প্রজেক্ট</span></div>
+            <div class="stat"><b><span class="count" data-count="8">0</span></b><span data-i18n="hero.s2">গ্যালারি ছবি</span></div>
+            <div class="stat"><b><span class="count" data-count="15">0</span>+</b><span data-i18n="hero.s3">টেকনোলজি</span></div>
+          </div>
         </div>
-        <div class="hero-photo">
+        <div class="hero-photo" id="heroPhoto">
           <img src="assets/photo-01.jpg" alt="ইমরান রাফি — অন্ধকারে নাটকীয় আলোয় সাইড প্রোফাইল" data-i18n-alt="hero.photoAlt" width="1150" height="2048" fetchpriority="high">
+          <div class="hero-badge"><span class="dot"></span><span data-i18n="hero.badge">কাজের জন্য উপলব্ধ</span></div>
         </div>
       </div>
     </section>
+
+    <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"><span>ESP8266 <b>•</b></span><span>Arduino <b>•</b></span><span>IoT <b>•</b></span><span>C / C++ <b>•</b></span><span>TypeScript <b>•</b></span><span>React <b>•</b></span><span>Supabase <b>•</b></span><span>IR Remote <b>•</b></span><span>Wi-Fi <b>•</b></span><span>GitHub Pages <b>•</b></span></div></div>
 
     <!-- About -->
     <section id="about" aria-labelledby="aboutTitle">
