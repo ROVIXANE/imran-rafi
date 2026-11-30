@@ -1,5 +1,20 @@
 "use strict";
 
+/* ---- UI themes ---- */
+var THEME_KEY = "imran-rafi-theme";
+function currentTheme() {
+  try {
+    var t = localStorage.getItem(THEME_KEY);
+    if (t) return t;
+    var o = getAdminOverrides();
+    if (o && o.theme) return o.theme;
+  } catch (e) {}
+  return document.documentElement.getAttribute("data-theme") || "warm";
+}
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", currentTheme());
+}
+
 var I18N = {
   bn: {
     "skip": "মূল কনটেন্টে যান",
@@ -153,6 +168,7 @@ var ADMIN_LINK_MATCH = [
 function applyAdminOverrides(lang) {
   var o = getAdminOverrides();
   if (!o) return;
+  if (o.theme) document.documentElement.setAttribute("data-theme", o.theme);
   // Bengali text overrides (applied after the i18n dict, only in bn)
   if (lang === "bn" && o.bn) {
     Object.keys(o.bn).forEach(function (k) {
@@ -231,6 +247,7 @@ function applyLang(lang) {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
+  applyTheme();
   var lang = currentLang();
   if (lang !== "bn" && lang !== "en") lang = "bn";
   applyLang(lang);
@@ -242,10 +259,28 @@ document.addEventListener("DOMContentLoaded", function () {
   var year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 
-  // Header shadow on scroll
+  // Header shadow + scroll progress + back-to-top + hero parallax
   var header = document.querySelector("header");
-  function onScroll() { if (header) header.classList.toggle("scrolled", window.scrollY > 10); }
-  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  var progress = document.getElementById("scrollProgress");
+  var toTop = document.getElementById("toTop");
+  var heroImg = document.querySelector(".hero-photo img");
+  var finePointer2 = window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches;
+  var reduced2 = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function onScroll() {
+    if (header) header.classList.toggle("scrolled", window.scrollY > 10);
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var p = max > 0 ? (h.scrollTop / max) : 0;
+    if (progress) progress.style.transform = "scaleX(" + p + ")";
+    if (toTop) toTop.classList.toggle("show", h.scrollTop > 600);
+    if (heroImg && finePointer2 && !reduced2 && window.scrollY < window.innerHeight) {
+      heroImg.style.setProperty("--py", Math.min(window.scrollY * 0.08, 60) + "px");
+    }
+  }
+  window.addEventListener("scroll", function () { requestAnimationFrame(onScroll); }, { passive: true }); onScroll();
+  if (toTop) toTop.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduced2 ? "auto" : "smooth" });
+  });
 
   // Marquee: duplicate track for a seamless loop
   var mt = document.getElementById("marqueeTrack");
@@ -306,15 +341,24 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  // Scroll reveal animations — staggered, professional fade-up
-  var revealEls = document.querySelectorAll(".skill-card, .project, .contact-card, .gallery figure, section h2, .section-sub");
-  revealEls.forEach(function (el, i) {
-    el.classList.add("reveal");
-    // stagger within each parent group
-    var siblings = el.parentElement ? el.parentElement.querySelectorAll(".reveal") : [];
-    var pos = Array.prototype.indexOf.call(siblings, el);
-    el.style.transitionDelay = ((pos % 4) * 90) + "ms";
-  });
+  // Directional scroll reveals: headings fade up, skill/project cards
+  // slide in from alternating sides, gallery + contact cards zoom in,
+  // about photo slides left / about text slides right, stats + marquee
+  // fade in softly as they enter view.
+  var revealEls = [];
+  document.querySelectorAll("section h2, .section-sub").forEach(function (el) { el.classList.add("reveal"); revealEls.push(el); });
+  document.querySelectorAll(".skill-card").forEach(function (el, i) { el.classList.add(i % 2 ? "reveal-right" : "reveal-left"); el.style.transitionDelay = (i * 90) + "ms"; revealEls.push(el); });
+  document.querySelectorAll(".project").forEach(function (el, i) { el.classList.add(i % 2 ? "reveal-right" : "reveal-left"); el.style.transitionDelay = (i * 90) + "ms"; revealEls.push(el); });
+  document.querySelectorAll(".gallery figure").forEach(function (el, i) { el.classList.add("reveal-zoom"); el.style.transitionDelay = ((i % 4) * 100) + "ms"; revealEls.push(el); });
+  document.querySelectorAll(".contact-card").forEach(function (el, i) { el.classList.add("reveal-zoom"); el.style.transitionDelay = ((i % 4) * 90) + "ms"; revealEls.push(el); });
+  var aboutPhoto = document.querySelector(".about-photo");
+  if (aboutPhoto) { aboutPhoto.classList.add("reveal-left"); revealEls.push(aboutPhoto); }
+  var aboutText = document.querySelector(".about-grid > div:last-child");
+  if (aboutText) { aboutText.classList.add("reveal-right"); revealEls.push(aboutText); }
+  var statsBox = document.querySelector(".stats");
+  if (statsBox) { statsBox.classList.add("reveal-zoom"); revealEls.push(statsBox); }
+  var marqueeEl = document.querySelector(".marquee");
+  if (marqueeEl) { marqueeEl.classList.add("reveal"); revealEls.push(marqueeEl); }
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {

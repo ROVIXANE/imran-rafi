@@ -10,6 +10,34 @@ var ADMIN_PASS = "7344";
 var OVERRIDES_KEY = "imran-rafi-admin-overrides";
 var LOCK_KEY = "imran-rafi-admin-lock";
 var TOKEN_KEY = "imran-rafi-github-pat";
+var THEME_KEY = "imran-rafi-theme";
+var THEMES = [
+  { slug: "warm", bn: "উষ্ণ", bg: "#faf5ec", accent: "#c2410c", accent2: "#b45309" },
+  { slug: "neon-circuit", bn: "নিয়ন সার্কিট", bg: "#04121a", accent: "#22d3ee", accent2: "#34d399" },
+  { slug: "midnight", bn: "মধ্যরাত", bg: "#0a0f1e", accent: "#60a5fa", accent2: "#818cf8" },
+  { slug: "forest", bn: "বন", bg: "#0c1a12", accent: "#4ade80", accent2: "#2dd4bf" },
+  { slug: "royal", bn: "রাজকীয়", bg: "#1a1025", accent: "#c084fc", accent2: "#fbbf24" },
+  { slug: "sunset", bn: "সূর্যাস্ত", bg: "#fff1e6", accent: "#ea580c", accent2: "#db2777" },
+  { slug: "ocean", bn: "সাগর", bg: "#eef9fb", accent: "#0891b2", accent2: "#2563eb" },
+  { slug: "rose", bn: "গোলাপ", bg: "#fff5f7", accent: "#e11d48", accent2: "#db2777" },
+  { slug: "golden", bn: "সোনালি", bg: "#14100a", accent: "#f59e0b", accent2: "#fbbf24" },
+  { slug: "minimal", bn: "মিনিমাল", bg: "#ffffff", accent: "#111827", accent2: "#4b5563" },
+  { slug: "terminal", bn: "টার্মিনাল", bg: "#000000", accent: "#22c55e", accent2: "#4ade80" },
+  { slug: "sakura", bn: "সাকুরা", bg: "#fff7f9", accent: "#db2777", accent2: "#f472b6" },
+  { slug: "sky", bn: "আকাশ", bg: "#f0f9ff", accent: "#0284c7", accent2: "#38bdf8" },
+  { slug: "chocolate", bn: "চকলেট", bg: "#2b1d12", accent: "#d97706", accent2: "#b45309" },
+  { slug: "lavender", bn: "ল্যাভেন্ডার", bg: "#faf5ff", accent: "#9333ea", accent2: "#c084fc" },
+  { slug: "emerald", bn: "পান্না", bg: "#ecfdf5", accent: "#059669", accent2: "#10b981" },
+  { slug: "crimson", bn: "লাল", bg: "#1c0a0a", accent: "#ef4444", accent2: "#f87171" },
+  { slug: "slate", bn: "স্লেট", bg: "#f1f5f9", accent: "#334155", accent2: "#475569" },
+  { slug: "peach", bn: "পিচ", bg: "#fff7ed", accent: "#ea580c", accent2: "#f59e0b" },
+  { slug: "galaxy", bn: "গ্যালাক্সি", bg: "#0b0713", accent: "#a78bfa", accent2: "#38bdf8" },
+  { slug: "lime", bn: "লাইম", bg: "#111503", accent: "#a3e635", accent2: "#84cc16" },
+  { slug: "mono", bn: "মনো", bg: "#ffffff", accent: "#000000", accent2: "#52525b" },
+  { slug: "bangladesh", bn: "বাংলাদেশ", bg: "#f7fbf3", accent: "#006a4e", accent2: "#f42a41" },
+  { slug: "ice", bn: "বরফ", bg: "#f8fbff", accent: "#0284c7", accent2: "#7dd3fc" }
+];
+var currentThemeSlug = "warm";
 var REPO_OWNER = "ROVIXANE";
 var REPO_NAME = "imran-rafi";
 
@@ -83,6 +111,7 @@ function loadOverrides() {
       if (o.bn) overrides.bn = o.bn;
       if (o.links) overrides.links = o.links;
       if (o.photos) overrides.photos = o.photos;
+      if (o.theme) currentThemeSlug = o.theme;
     }
   } catch (e) {}
 }
@@ -146,6 +175,7 @@ function renderAll() {
   renderTexts();
   renderLinks();
   renderPhotos();
+  renderThemes();
   var tok = document.getElementById("ghToken");
   try { tok.value = localStorage.getItem(TOKEN_KEY) || ""; } catch (e) {}
 }
@@ -214,7 +244,7 @@ function collect() {
   Object.keys(newPhotoData).forEach(function (f) { photos[f] = newPhotoData[f].dataUrl; });
   // keep previously saved photos that were not re-picked
   Object.keys(overrides.photos || {}).forEach(function (f) { if (!photos[f]) photos[f] = overrides.photos[f]; });
-  return { bn: bn, links: links, photos: photos };
+  return { bn: bn, links: links, photos: photos, theme: currentThemeSlug };
 }
 function saveOverrides(showMsg) {
   overrides = collect();
@@ -237,6 +267,11 @@ function htmlEscape(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "
 function jsEscape(s) { return String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n"); }
 function applyToHtml(html, ov, forPublish) {
   var out = html;
+  var theme = (ov && ov.theme) || currentThemeSlug || "warm";
+  out = out.replace(/<html([^>]*)>/, function (m, attrs) {
+    if (/data-theme=/.test(attrs)) return "<html" + attrs.replace(/data-theme=\"[^\"]*\"/, 'data-theme="' + theme + '"') + ">";
+    return "<html" + attrs + ' data-theme="' + theme + '">';
+  });
   // links
   DEFAULT_LINKS.forEach(function (l) {
     var nv = ov.links[l.id];
@@ -358,9 +393,53 @@ async function publishToGitHub() {
   }
 }
 
+
+/* ---- UI themes ---- */
+function loadTheme() {
+  try {
+    var t = localStorage.getItem(THEME_KEY);
+    if (t) currentThemeSlug = t;
+    else if (overrides.theme) currentThemeSlug = overrides.theme;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-theme", currentThemeSlug);
+}
+function renderThemes() {
+  var grid = document.getElementById("themeGrid");
+  if (!grid) return;
+  grid.innerHTML = THEMES.map(function (t) {
+    var cur = t.slug === currentThemeSlug;
+    return '<button type="button" class="theme-card' + (cur ? " current" : "") + '" data-theme-slug="' + t.slug + '">' +
+      '<span class="swatches"><span class="swatch" style="background:' + t.bg + '"></span>' +
+      '<span class="swatch" style="background:' + t.accent + '"></span>' +
+      '<span class="swatch" style="background:' + t.accent2 + '"></span></span>' +
+      "<strong>" + t.bn + "</strong><small>" + t.slug + "</small>" +
+      (cur ? '<span class="current-badge">✓ বর্তমান থিম</span>' : "") + "</button>";
+  }).join("");
+  grid.querySelectorAll("[data-theme-slug]").forEach(function (btn) {
+    btn.addEventListener("click", function () { applyThemeSlug(btn.getAttribute("data-theme-slug")); });
+  });
+  var cur = THEMES.find(function (t) { return t.slug === currentThemeSlug; });
+  var curEl = document.getElementById("themeCurrent");
+  if (curEl) curEl.textContent = cur ? ("বর্তমান থিম: " + cur.bn + " (" + cur.slug + ")") : "";
+}
+function applyThemeSlug(slug) {
+  var t = THEMES.find(function (x) { return x.slug === slug; });
+  if (!t) return;
+  currentThemeSlug = slug;
+  document.documentElement.setAttribute("data-theme", slug);
+  try {
+    localStorage.setItem(THEME_KEY, slug);
+    overrides.theme = slug;
+    localStorage.setItem(OVERRIDES_KEY, JSON.stringify(overrides));
+  } catch (e) {}
+  renderThemes();
+  setStatus("থিম বদলে গেছে: " + t.bn + " — “প্রিভিউ দেখুন” দিয়ে মূল সাইটে দেখে নিন। প্রকাশ করলে এই থিমটাই সবার জন্য চালু হবে।");
+}
+
 /* ---- wire up ---- */
 document.addEventListener("DOMContentLoaded", function () {
   loadOverrides();
+  loadTheme();
   if (isUnlocked()) {
     document.getElementById("loginGate").style.display = "none";
     document.getElementById("adminApp").style.display = "block";
