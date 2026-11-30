@@ -2,8 +2,8 @@
 
 একটি প্রিমিয়াম, মোবাইল-ফার্স্ট ব্যক্তিগত পোর্টফলিও — **বাংলা ডিফল্ট**, ইংরেজি ঐচ্ছিক, এবং Supabase-চালিত অ্যাডমিন প্যানেল থেকে ফোন থেকেই সম্পূর্ণ কনটেন্ট ব্যবস্থাপনা।
 
-**Live site:** https://rmd734412-web.github.io/imran-rafi/
-**Admin panel:** https://rmd734412-web.github.io/imran-rafi/admin.html
+**Live site:** https://rovixane.github.io/imran-rafi/
+**Admin panel:** https://rovixane.github.io/imran-rafi/admin.html
 
 > Supabase কনফিগার না থাকলেও সাইট **খালি হয় না** — সম্পূর্ণ ডেমো কনটেন্ট দেখা যায়। শুধু অ্যাডমিন লগ ইন বন্ধ থাকে।
 
