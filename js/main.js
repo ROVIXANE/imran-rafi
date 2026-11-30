@@ -170,15 +170,20 @@ function applyAdminOverrides(lang) {
   if (!o) return;
   if (o.theme) document.documentElement.setAttribute("data-theme", o.theme);
   // Bengali text overrides (applied after the i18n dict, only in bn)
+  // Captions are the exception: the caption the user writes in the admin
+  // panel is shown in BOTH languages, in the grid and in the lightbox.
+  if (o.bn) {
+    document.querySelectorAll("#galleryGrid figcaption").forEach(function (el, i) {
+      var v = o.bn["gallery.c" + (i + 1)];
+      if (typeof v === "string" && v.length) el.textContent = v;
+    });
+  }
   if (lang === "bn" && o.bn) {
     Object.keys(o.bn).forEach(function (k) {
       var v = o.bn[k];
       if (typeof v !== "string" || !v.length) return;
+      if (k.indexOf("gallery.c") === 0) return; // captions handled above, both languages
       document.querySelectorAll('[data-i18n="' + k + '"]').forEach(function (el) { el.textContent = v; });
-    });
-    document.querySelectorAll("#galleryGrid figcaption").forEach(function (el, i) {
-      var v = o.bn["gallery.c" + (i + 1)];
-      if (typeof v === "string" && v.length) el.textContent = v;
     });
   }
   // Link overrides (both languages)
@@ -229,16 +234,15 @@ function applyLang(lang) {
   document.documentElement.lang = lang;
   document.documentElement.setAttribute("data-lang", lang);
   document.querySelectorAll("[data-i18n]").forEach(function (el) {
+    // Gallery captions are NOT translated: the caption written in the
+    // admin panel (or in index.html) is the caption shown, in both languages.
+    if (el.tagName === "FIGCAPTION") return;
     var k = el.getAttribute("data-i18n");
     if (dict[k] !== undefined) el.textContent = dict[k];
   });
   document.querySelectorAll("[data-i18n-alt]").forEach(function (el) {
     var k = el.getAttribute("data-i18n-alt");
     if (dict[k] !== undefined) el.setAttribute("alt", dict[k]);
-  });
-  document.querySelectorAll("#galleryGrid figcaption").forEach(function (el, i) {
-    var k = "gallery.c" + (i + 1);
-    if (dict[k] !== undefined) el.textContent = dict[k];
   });
   applyAdminOverrides(lang);
   var btn = document.getElementById("langToggle");
@@ -258,6 +262,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
   var year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
+
+  // Mobile menu
+  var menuBtn = document.getElementById("menuBtn");
+  var mainNav = document.getElementById("mainNav");
+  if (menuBtn && mainNav) {
+    menuBtn.addEventListener("click", function () {
+      var open = mainNav.classList.toggle("open");
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      menuBtn.textContent = open ? "✕" : "☰";
+    });
+    mainNav.querySelectorAll("a").forEach(function (a) {
+      a.addEventListener("click", function () {
+        mainNav.classList.remove("open");
+        menuBtn.setAttribute("aria-expanded", "false");
+        menuBtn.textContent = "☰";
+      });
+    });
+  }
 
   // Header shadow + scroll progress + back-to-top + hero parallax
   var header = document.querySelector("header");
@@ -377,6 +399,10 @@ document.addEventListener("DOMContentLoaded", function () {
   var idx = 0, lastFocus = null;
 
   function captionFor(i) {
+    // The caption shown under the photo in the grid is the source of truth —
+    // it already includes any admin override, in both languages.
+    var caps = document.querySelectorAll("#galleryGrid figcaption");
+    if (caps[i] && caps[i].textContent.trim()) return caps[i].textContent.trim();
     var ov = adminOverrideText(currentLang(), "gallery.c" + (i + 1));
     if (ov) return ov;
     var dict = I18N[currentLang()] || I18N.bn;

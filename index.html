@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn" data-lang="bn" data-theme="sunset">
+<html lang="bn" data-lang="bn" data-theme="warm">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,6 +22,7 @@
   <meta name="twitter:description" content="ইলেকট্রনিক্স, ESP8266 ও IoT নিয়ে বাস্তব প্রকল্প।">
   <meta name="twitter:image" content="https://rovixane.github.io/imran-rafi/assets/photo-01.jpg">
   <meta name="theme-color" content="#faf5ec">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Imran Rafi","alternateName":"ROVIXANE","jobTitle":"Electronics & IoT Developer","address":{"@type":"PostalAddress","addressCountry":"BD"},"url":"https://rovixane.github.io/imran-rafi/","email":"rmd734412@gmail.com","sameAs":["https://github.com/ROVIXANE","https://www.instagram.com/its_ihr/","https://www.facebook.com/share/1GBQdCqDeM/"],"knowsAbout":["ESP8266","Arduino","IoT","C","C++","TypeScript","JavaScript"]}</script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,7 +36,8 @@
   <header>
     <div class="container nav">
       <a class="brand" href="#top">Imran Rafi <span>· ROVIXANE</span></a>
-      <nav aria-label="Primary">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="মেনু খুলুন" aria-expanded="false">☰</button>
+      <nav aria-label="Primary" id="mainNav">
         <a href="#about" data-i18n="nav.about">পরিচয়</a>
         <a href="#skills" data-i18n="nav.skills">দক্ষতা</a>
         <a href="#projects" data-i18n="nav.projects">প্রজেক্ট</a>
@@ -81,6 +83,7 @@
     <!-- About -->
     <section id="about" aria-labelledby="aboutTitle">
       <div class="container">
+        <p class="section-eyebrow">০১ · পরিচয়</p>
         <h2 id="aboutTitle" data-i18n="about.title">আমার সম্পর্কে</h2>
         <p class="section-sub" data-i18n="about.sub">ইলেকট্রনিক্স দিয়ে শুরু, ওয়েব দিয়ে শেষ — দুটোই আমার হাতের কাজ।</p>
         <div class="about-grid">
@@ -105,6 +108,7 @@
     <!-- Skills -->
     <section id="skills" aria-labelledby="skillsTitle">
       <div class="container">
+        <p class="section-eyebrow">০২ · দক্ষতা</p>
         <h2 id="skillsTitle" data-i18n="skills.title">দক্ষতা</h2>
         <p class="section-sub" data-i18n="skills.sub">যেসব টেকনোলজি দিয়ে আমি নিয়মিত কাজ করি।</p>
         <div class="skill-groups">
@@ -127,6 +131,7 @@
     <!-- Projects -->
     <section id="projects" aria-labelledby="projectsTitle">
       <div class="container">
+        <p class="section-eyebrow">০৩ · প্রজেক্ট</p>
         <h2 id="projectsTitle" data-i18n="projects.title">প্রজেক্ট</h2>
         <p class="section-sub" data-i18n="projects.sub">আমার সেরা কাজগুলো — সবই ওপেন সোর্স, GitHub-এ দেখতে পারবেন।</p>
         <div class="projects">
@@ -134,25 +139,25 @@
             <h3>ROVIXANE-IR</h3>
             <p data-i18n="projects.p1">ESP8266-ভিত্তিক ওপেন-সোর্স স্মার্ট ইনফ্রারেড কন্ট্রোল প্ল্যাটফর্ম — ফোনের ব্রাউজার থেকে টিভি, এসি, ফ্যান নিয়ন্ত্রণ করুন, কাস্টম রিমোট, IR লার্নিং আর ফার্মওয়্যার আপডেট সহ।</p>
             <ul class="tags"><li>C</li><li>ESP8266</li><li>IoT</li></ul>
-            <a href="https://github.com/ROVIXANE/ROVIXANE-IR">GitHub →</a>
+            <a href="https://github.com/ROVIXANE/ROVIXANE-IR" class="project-link">GitHub-এ দেখুন →</a>
           </article>
           <article class="project">
             <h3>macintosh-bd-pos</h3>
             <p data-i18n="projects.p2">Macintosh BD ল্যাপটপ স্টোরের জন্য POS ও ইনভেন্টরি সিস্টেম — বিক্রি, সিরিয়াল-ভিত্তিক স্টক, কাস্টমার, সাপ্লায়ার, রিটার্ন, ওয়ারেন্টি আর রিপোর্ট — বাংলা/ইংরেজি সহ।</p>
             <ul class="tags"><li>TypeScript</li><li>React</li><li>Supabase</li></ul>
-            <a href="https://github.com/ROVIXANE/macintosh-bd-pos">GitHub →</a>
+            <a href="https://github.com/ROVIXANE/macintosh-bd-pos" class="project-link">GitHub-এ দেখুন →</a>
           </article>
           <article class="project">
             <h3>rovixane-forge</h3>
             <p data-i18n="projects.p3">ESP8266 ও ESP32-এর জন্য ফ্রি, ওপেন-সোর্স অনলাইন ফার্মওয়্যার ডেভেলপমেন্ট প্ল্যাটফর্ম — ব্রাউজারেই কোড লিখুন, GitHub Actions দিয়ে কম্পাইল করুন, ফার্মওয়্যার ডাউনলোড করুন।</p>
             <ul class="tags"><li>TypeScript</li><li>React</li><li>ESP32</li></ul>
-            <a href="https://github.com/ROVIXANE/rovixane-forge">GitHub →</a>
+            <a href="https://github.com/ROVIXANE/rovixane-forge" class="project-link">GitHub-এ দেখুন →</a>
           </article>
           <article class="project">
             <h3>Esp8266-wifi-ftp</h3>
             <p data-i18n="projects.p4">NodeMCU ESP8266-এ Wi-Fi FTP সার্ভার — USB ছাড়াই Wi-Fi দিয়ে ফাইল আপলোড/ডাউনলোড, SSD1306 OLED ডিসপ্লেতে স্ট্যাটাস।</p>
             <ul class="tags"><li>C++</li><li>ESP8266</li><li>Arduino</li></ul>
-            <a href="https://github.com/ROVIXANE/Esp8266-wifi-ftp-">GitHub →</a>
+            <a href="https://github.com/ROVIXANE/Esp8266-wifi-ftp-" class="project-link">GitHub-এ দেখুন →</a>
           </article>
         </div>
       </div>
@@ -161,6 +166,7 @@
     <!-- Gallery -->
     <section id="gallery" aria-labelledby="galleryTitle">
       <div class="container">
+        <p class="section-eyebrow">০৪ · গ্যালারি</p>
         <h2 id="galleryTitle" data-i18n="gallery.title">গ্যালারি</h2>
         <p class="section-sub" data-i18n="gallery.sub">আমার কিছু মুহূর্ত — ছবিতে ক্লিক করলে বড় করে দেখতে পারবেন, কীবোর্ডের ← → দিয়ে পরের ছবিতে যান, Esc দিয়ে বন্ধ করুন।</p>
         <div class="gallery" id="galleryGrid">
@@ -179,6 +185,7 @@
     <!-- Contact -->
     <section id="contact" aria-labelledby="contactTitle">
       <div class="container">
+        <p class="section-eyebrow">০৫ · যোগাযোগ</p>
         <h2 id="contactTitle" data-i18n="contact.title">যোগাযোগ</h2>
         <p class="section-sub" data-i18n="contact.sub">প্রজেক্ট, সহযোগিতা বা যেকোনো প্রশ্ন — লিখুন, আমি উত্তর দেবো।</p>
         <div class="contact-cards">
@@ -213,9 +220,25 @@
   </main>
 
   <footer>
-    <div class="container">
-      <span>© <span id="year">2026</span> Imran Rafi · ROVIXANE</span>
-      <span data-i18n="footer.note">“আমি শুধু কোড লিখি না — বাস্তবে কাজ করে এমন জিনিস বানাই।”</span>
+    <div class="container footer-grid">
+      <div>
+        <strong class="footer-brand">Imran Rafi · ROVIXANE</strong>
+        <p class="footer-note" data-i18n="footer.note">“আমি শুধু কোড লিখি না — বাস্তবে কাজ করে এমন জিনিস বানাই।”</p>
+        <span>© <span id="year">2026</span> Imran Rafi — সর্বস্বত্ব সংরক্ষিত</span>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="#about">পরিচয়</a>
+        <a href="#skills">দক্ষতা</a>
+        <a href="#projects">প্রজেক্ট</a>
+        <a href="#gallery">গ্যালারি</a>
+        <a href="#contact">যোগাযোগ</a>
+      </nav>
+      <div class="footer-links">
+        <a href="https://github.com/ROVIXANE">GitHub</a>
+        <a href="https://www.instagram.com/its_ihr/">Instagram</a>
+        <a href="https://www.facebook.com/share/1GBQdCqDeM/">Facebook</a>
+        <a href="mailto:rmd734412@gmail.com">ইমেইল</a>
+      </div>
     </div>
   </footer>
 

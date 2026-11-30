@@ -586,7 +586,7 @@ document.addEventListener("DOMContentLoaded", function () {
   document.getElementById("clearAllBtn").addEventListener("click", function () {
     if (!confirm("সব পরিবর্তন মুছে আগের লেখা/লিংক/ছবিতে ফিরতে চান?")) return;
     try { localStorage.removeItem(OVERRIDES_KEY); } catch (e) {}
-    overrides = { bn: {}, links: {}, photos: {} };
+    overrides = { bn: {}, links: {}, photos: {}, photoTargets: {} };
     newPhotoData = {};
     renderAll();
     setStatus("সব পরিবর্তন মোছা হয়েছে। মূল সাইট এখন আগের মতো দেখাবে।");

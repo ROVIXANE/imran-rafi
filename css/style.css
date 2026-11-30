@@ -350,6 +350,16 @@ header.scrolled{box-shadow:0 8px 30px var(--shadow-color)}
 .nav nav a:hover{color:var(--accent); background:var(--accent-soft); text-decoration:none}
 .lang-btn{border:1px solid var(--border); background:var(--surface); color:var(--text); padding:8px 16px; border-radius:999px; cursor:pointer; font:inherit; font-size:15px; font-weight:700}
 .lang-btn:hover{border-color:var(--accent); color:var(--accent)}
+.menu-btn{display:none; border:1px solid var(--border); background:var(--surface); color:var(--text); width:42px; height:42px; border-radius:12px; cursor:pointer; font-size:20px; line-height:1}
+.section-eyebrow{color:var(--accent); font-weight:800; letter-spacing:2px; font-size:13px; text-transform:uppercase; margin:0 0 6px}
+.project-link{display:inline-flex; align-items:center; gap:6px; background:var(--accent-soft); border:1px solid var(--border); padding:8px 16px; border-radius:999px; font-weight:700; width:fit-content; transition:transform .25s ease, background .25s ease}
+.project-link:hover{text-decoration:none; transform:translateY(-2px); background:var(--accent-soft); border-color:var(--accent)}
+.footer-grid{display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:24px; align-items:start}
+.footer-brand{font-family:"Noto Serif Bengali",serif; font-size:19px; color:var(--text)}
+.footer-note{margin:8px 0}
+.footer-nav,.footer-links{display:flex; flex-direction:column; gap:8px}
+.footer-nav a,.footer-links a{color:var(--muted)}
+.footer-nav a:hover,.footer-links a:hover{color:var(--accent)}
 /* Hero — editorial, photo first */
 .hero{padding:72px 0 60px; position:relative; overflow:hidden; background:radial-gradient(700px 420px at 88% 8%, var(--hero-glow-a), transparent 60%), radial-gradient(600px 400px at 8% 92%, var(--hero-glow-b), transparent 60%)}
 .hero::before,.hero::after{content:""; position:absolute; border-radius:50%; filter:blur(70px); opacity:.45; pointer-events:none}
@@ -491,7 +501,12 @@ footer .container{display:flex; justify-content:space-between; gap:16px; flex-wr
   .projects{grid-template-columns:1fr}
   .gallery{columns:2}
   .contact-cards{grid-template-columns:1fr}
-  .nav nav{display:none}
+  .menu-btn{display:block}
+  .nav nav{display:none; position:absolute; top:66px; left:0; right:0; background:var(--surface); border-bottom:1px solid var(--border); flex-direction:column; padding:12px 20px 16px; box-shadow:var(--shadow)}
+  .nav nav.open{display:flex}
+  .nav nav a{padding:12px 10px; font-size:17px}
+  .nav{position:relative}
+  .footer-grid{grid-template-columns:1fr}
 }
 @media (max-width:1100px){
   .gallery{columns:3}
