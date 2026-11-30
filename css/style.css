@@ -109,7 +109,7 @@ h2{font-size:clamp(28px,4vw,36px); line-height:1.25; margin:0 0 8px}
 .lb-prev{left:14px; top:50%; transform:translateY(-50%)}
 .lb-next{right:14px; top:50%; transform:translateY(-50%)}
 /* Contact */
-.contact-cards{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+.contact-cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px}
 .contact-card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px}
 .contact-card h3{margin:0 0 6px}
 .contact-card p{margin:0 0 12px; color:var(--muted); word-break:break-all}

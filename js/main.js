@@ -48,6 +48,8 @@ var I18N = {
     "contact.emailCta": "ইমেইল পাঠান →",
     "contact.fbCta": "Facebook-এ দেখুন →",
     "contact.ghCta": "GitHub প্রোফাইল →",
+    "contact.igCta": "Instagram-এ দেখুন →",
+    "contact.waCta": "WhatsApp-এ মেসেজ করুন →",
     "footer.note": "“আমি শুধু কোড লিখি না — বাস্তবে কাজ করে এমন জিনিস বানাই।”"
   },
   en: {
@@ -97,6 +99,8 @@ var I18N = {
     "contact.emailCta": "Send an email →",
     "contact.fbCta": "See on Facebook →",
     "contact.ghCta": "GitHub profile →",
+    "contact.igCta": "See on Instagram →",
+    "contact.waCta": "Message on WhatsApp →",
     "footer.note": "“I don't just write code — I build things that work in the real world.”"
   }
 };
