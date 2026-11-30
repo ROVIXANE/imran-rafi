@@ -3,300 +3,212 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0a0f1e">
-  <title>ইমরান রাফি — প্রযুক্তি উৎসাহী, শিক্ষার্থী ও নির্মাতা</title>
-  <meta name="description" content="ইমরান রাফির ব্যক্তিগত পোর্টফলিও — ইলেকট্রনিক্স, এআই ও ওয়েব ডেভেলপমেন্ট নিয়ে বাস্তব প্রকল্প।">
-  <meta name="keywords" content="ইমরান রাফি, ইলেকট্রনিক্স, আরডুইনো, ESP32, এআই, ওয়েব ডেভেলপমেন্ট, পোর্টফলিও">
+  <title>ইমরান রাফি — Electronics &amp; IoT Developer | Imran Rafi</title>
+  <meta name="description" content="ইমরান রাফির ব্যক্তিগত পোর্টফোলিও — ইলেকট্রনিক্স, ESP8266, IoT ও ওয়েব ডেভেলপমেন্ট নিয়ে বাস্তব প্রকল্প। Imran Rafi — Electronics & IoT Developer from Bangladesh.">
+  <meta name="keywords" content="Imran Rafi, ইমরান রাফি, ROVIXANE, Electronics, IoT, ESP8266, Arduino, TypeScript, Bangladesh">
   <meta name="author" content="Imran Rafi">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://rmd734412-web.github.io/imran-rafi/">
-
+  <link rel="canonical" href="https://rovixane.github.io/imran-rafi/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Imran Rafi — Portfolio">
-  <meta property="og:title" content="ইমরান রাফি — প্রযুক্তি উৎসাহী, শিক্ষার্থী ও নির্মাতা">
-  <meta property="og:description" content="ইলেকট্রনিক্স, মাইক্রোকন্ট্রোলার, এআই, ওয়েব ডেভেলপমেন্ট ও অটোমেশন — কৌতূহলকে বাস্তব প্রকল্পে রূপ দেওয়া।">
-  <meta property="og:url" content="https://rmd734412-web.github.io/imran-rafi/">
+  <meta property="og:title" content="ইমরান রাফি — Electronics & IoT Developer">
+  <meta property="og:description" content="ইলেকট্রনিক্স, ESP8266 ও IoT নিয়ে বাস্তব প্রকল্প — স্মার্ট IR রিমোট, POS ও ইনভেন্টরি সিস্টেম, ESP ফার্মওয়্যার টুল।">
+  <meta property="og:url" content="https://rovixane.github.io/imran-rafi/">
+  <meta property="og:image" content="https://rovixane.github.io/imran-rafi/assets/photo-01.jpg">
   <meta property="og:locale" content="bn_BD">
-  <meta property="og:image" content="https://rmd734412-web.github.io/imran-rafi/assets/og-image.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Imran Rafi — technology enthusiast, learner and maker">
-
+  <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="ইমরান রাফি — প্রযুক্তি উৎসাহী, শিক্ষার্থী ও নির্মাতা">
-  <meta name="twitter:description" content="ইলেকট্রনিক্স, মাইক্রোকন্ট্রোলার, এআই, ওয়েব ডেভেলপমেন্ট ও অটোমেশন।">
-  <meta name="twitter:image" content="https://rmd734412-web.github.io/imran-rafi/assets/og-image.png">
-
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
-  <link rel="apple-touch-icon" href="assets/favicon.png">
-
-  <!-- Bengali font with swap so slow connections still render text immediately -->
+  <meta name="twitter:title" content="ইমরান রাফি — Electronics & IoT Developer">
+  <meta name="twitter:description" content="ইলেকট্রনিক্স, ESP8266 ও IoT নিয়ে বাস্তব প্রকল্প।">
+  <meta name="twitter:image" content="https://rovixane.github.io/imran-rafi/assets/photo-01.jpg">
+  <meta name="theme-color" content="#0a0f1e">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-
-  <script src="translations/bn.js" defer></script>
-  <script src="translations/en.js" defer></script>
-  <script src="js/config.js" defer></script>
-  <script src="js/supabase.js" defer></script>
-  <script src="js/i18n.js" defer></script>
-  <script src="js/data.js" defer></script>
-  <script src="js/main.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main" data-i18n="ui.skip">মূল বিষয়বস্তুতে যান</a>
-
-  <!-- Non-blocking status / error banner -->
-  <div class="status-banner" id="status-banner" role="status" hidden>
-    <div class="container status-inner">
-      <div><strong id="status-title"></strong><span id="status-text"></span></div>
-      <button type="button" class="status-retry" id="status-retry" hidden></button>
-      <button type="button" class="status-close" id="status-close" aria-label="Close">×</button>
-    </div>
-  </div>
-
-  <div class="preview-badge" id="preview-badge" hidden></div>
-
-  <!-- ===== Header / Navigation ===== -->
-  <header class="site-header" id="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="#home" aria-label="Imran Rafi — home">
-        <span class="brand-mark" aria-hidden="true">IR</span>
-        <span class="brand-text">Imran<span class="brand-accent">.Rafi</span></span>
-      </a>
-
-      <button class="nav-toggle" id="nav-toggle" type="button" data-i18n-aria="ui.openMenu" aria-label="মেনু খুলুন" aria-expanded="false" aria-controls="primary-nav">
-        <span class="nav-toggle-bar"></span>
-        <span class="nav-toggle-bar"></span>
-        <span class="nav-toggle-bar"></span>
-      </button>
-
-      <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
-        <a href="#home" class="nav-link active" data-i18n="nav.home">হোম</a>
-        <a href="#about" class="nav-link" data-i18n="nav.about">পরিচয়</a>
-        <a href="#interests" class="nav-link" data-i18n="nav.interests">আগ্রহ</a>
-        <a href="#skills" class="nav-link" data-i18n="nav.skills">দক্ষতা</a>
-        <a href="#embedded" class="nav-link" data-i18n="nav.embedded">এমবেডেড</a>
-        <a href="#ai" class="nav-link" data-i18n="nav.ai">এআই ও অটোমেশন</a>
-        <a href="#webdev" class="nav-link" data-i18n="nav.webdev">ওয়েব ডেভেলপমেন্ট</a>
-        <a href="#projects" class="nav-link" data-i18n="nav.projects">প্রকল্প</a>
-        <a href="#gallery" class="nav-link" data-i18n="nav.gallery">গ্যালারি</a>
-        <a href="#education" class="nav-link" data-i18n="nav.education">শিক্ষা</a>
-        <a href="#contact" class="nav-link" data-i18n="nav.contact">যোগাযোগ</a>
-
-        <div class="lang-switch" role="group" aria-label="Language">
-          <button type="button" class="lang-btn is-active" data-lang="bn" aria-pressed="true">বাংলা</button>
-          <span class="lang-divider" aria-hidden="true">|</span>
-          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">English</button>
-        </div>
+  <a class="skip" href="#main" data-i18n="skip">মূল কনটেন্টে যান</a>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#top">Imran Rafi <span>· ROVIXANE</span></a>
+      <nav aria-label="Primary">
+        <a href="#about" data-i18n="nav.about">পরিচয়</a>
+        <a href="#skills" data-i18n="nav.skills">দক্ষতা</a>
+        <a href="#projects" data-i18n="nav.projects">প্রজেক্ট</a>
+        <a href="#gallery" data-i18n="nav.gallery">গ্যালারি</a>
+        <a href="#contact" data-i18n="nav.contact">যোগাযোগ</a>
       </nav>
+      <button class="lang-btn" id="langToggle" type="button" aria-label="Switch language / ভাষা বদলান">English</button>
     </div>
   </header>
 
   <main id="main">
-    <!-- ===== Hero ===== -->
-    <section class="hero" id="home" aria-labelledby="hero-title">
-      <div class="hero-glow" aria-hidden="true"></div>
+    <!-- Hero -->
+    <section class="hero" id="top" aria-labelledby="heroTitle">
       <div class="container hero-grid">
-        <div class="hero-copy reveal">
-          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="sections.hero.eyebrow">আমার ছোট্ট জগতে স্বাগতম</span></p>
-          <h1 id="hero-title"><span data-i18n="sections.hero.greeting">আমি</span> <span class="gradient-text" id="hero-name">Imran Rafi</span></h1>
-          <p class="hero-role" id="hero-role"></p>
-          <p class="hero-desc" id="hero-desc"></p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#projects"><span id="hero-primary">আমার প্রকল্প দেখুন</span> <span aria-hidden="true">→</span></a>
-            <a class="btn btn-ghost" href="#contact" id="hero-secondary">যোগাযোগ করুন</a>
+        <div>
+          <p class="eyebrow" data-i18n="hero.eyebrow">👋 হ্যালো, আমি</p>
+          <h1 id="heroTitle"><span data-i18n="hero.name">ইমরান রাফি</span><br><span class="hl" data-i18n="hero.title">Electronics &amp; IoT Developer</span></h1>
+          <p class="lead" data-i18n="hero.lead">আমি ইলেকট্রনিক্স ভালোবাসি — মাইক্রোকন্ট্রোলার, সেন্সর আর ওয়েব দিয়ে এমন জিনিস বানাই যা বাস্তবে কাজ করে। স্মার্ট IR রিমোট থেকে দোকানের POS সিস্টেম — আইডিয়া থেকে ব্যবহারযোগ্য প্রোডাক্ট, এটাই আমার কাজ।</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#projects" data-i18n="hero.cta1">প্রজেক্ট দেখুন</a>
+            <a class="btn btn-ghost" href="#contact" data-i18n="hero.cta2">যোগাযোগ করুন</a>
           </div>
-          <div class="hero-socials" id="hero-socials" aria-label="Social links"></div>
+          <p class="quick">
+            <span>🇧🇩 <span data-i18n="hero.location">বাংলাদেশ</span></span>
+            <a href="mailto:rmd734412@gmail.com">rmd734412@gmail.com</a>
+            <a href="https://github.com/ROVIXANE">GitHub</a>
+          </p>
         </div>
-
-        <div class="hero-visual reveal reveal-delay-1">
-          <div class="hero-photo-frame">
-            <div class="hero-photo-ring" aria-hidden="true"></div>
-            <img src="assets/profile.svg" alt="Profile photo of Imran Rafi" width="440" height="440" class="hero-photo" id="hero-photo">
-            <div class="photo-badge">
-              <span class="badge-pulse" aria-hidden="true"></span>
-              <span id="hero-badge">সবসময় শিখছি ও তৈরি করছি</span>
-            </div>
-          </div>
+        <div class="hero-photo">
+          <img src="assets/photo-01.jpg" alt="ইমরান রাফি — অন্ধকারে নাটকীয় আলোয় সাইড প্রোফাইল" data-i18n-alt="hero.photoAlt" width="1150" height="2048" fetchpriority="high">
         </div>
       </div>
-      <a class="scroll-hint" href="#about" data-i18n-aria="ui.scroll" aria-label="নিচে স্ক্রল করুন">
-        <span class="scroll-mouse" aria-hidden="true"><span></span></span>
-        <span class="scroll-hint-text" data-i18n="ui.scroll">নিচে স্ক্রল করুন</span>
-      </a>
     </section>
 
-    <!-- ===== About ===== -->
-    <section class="section" id="about" aria-labelledby="about-title">
+    <!-- About -->
+    <section id="about" aria-labelledby="aboutTitle">
       <div class="container">
-        <div class="section-heading reveal">
-          <span class="section-kicker" data-i18n="sections.about.kicker">০১ / আমার সম্পর্কে</span>
-          <h2 id="about-title"><span data-i18n="sections.about.before">আমার</span> <span class="gradient-text" data-i18n="sections.about.accent">পরিচয়</span></h2>
-          <p class="section-subtitle" data-i18n="sections.about.subtitle"></p>
-        </div>
+        <h2 id="aboutTitle" data-i18n="about.title">আমার সম্পর্কে</h2>
+        <p class="section-sub" data-i18n="about.sub">ইলেকট্রনিক্স দিয়ে শুরু, ওয়েব দিয়ে শেষ — দুটোই আমার হাতের কাজ।</p>
         <div class="about-grid">
-          <div class="about-text reveal">
-            <p id="about-p1"></p>
-            <p id="about-p2"></p>
-            <p id="about-p3"></p>
-            <p id="about-location" hidden></p>
-            <p id="about-goal" hidden></p>
-            <div class="about-chips" id="about-chips" aria-label="What I enjoy"></div>
+          <div class="about-photo">
+            <img src="assets/photo-02.jpg" alt="ইমরান রাফি — বাইরে, প্যাটার্নের শার্ট পরে" data-i18n-alt="about.photoAlt" width="1153" height="2048" loading="lazy">
           </div>
-          <div class="about-cards reveal reveal-delay-1" id="about-stats"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== Interests ===== -->
-    <section class="section section-alt" id="interests" aria-labelledby="interests-title">
-      <div class="container">
-        <div class="section-heading reveal">
-          <span class="section-kicker" data-i18n="sections.interests.kicker"></span>
-          <h2 id="interests-title"><span data-i18n="sections.interests.before"></span> <span class="gradient-text" data-i18n="sections.interests.accent"></span></h2>
-          <p class="section-subtitle" data-i18n="sections.interests.subtitle"></p>
-        </div>
-        <div class="grid grid-3" id="interests-grid"></div>
-      </div>
-    </section>
-
-    <!-- ===== Skills ===== -->
-    <section class="section" id="skills" aria-labelledby="skills-title">
-      <div class="container">
-        <div class="section-heading reveal">
-          <span class="section-kicker" data-i18n="sections.skills.kicker"></span>
-          <h2 id="skills-title"><span data-i18n="sections.skills.before"></span> <span class="gradient-text" data-i18n="sections.skills.accent"></span></h2>
-          <p class="section-subtitle" data-i18n="sections.skills.subtitle"></p>
-        </div>
-        <div class="grid grid-2" id="skills-grid"></div>
-      </div>
-    </section>
-
-    <!-- ===== Electronics & Embedded ===== -->
-    <section class="section section-alt" id="embedded" aria-labelledby="embedded-title">
-      <div class="container">
-        <div class="section-heading reveal">
-          <span class="section-kicker" data-i18n="sections.embedded.kicker"></span>
-          <h2 id="embedded-title"><span data-i18n="sections.embedded.before"></span> <span class="gradient-text" data-i18n="sections.embedded.accent"></span></h2>
-          <p class="section-subtitle" data-i18n="sections.embedded.subtitle"></p>
-        </div>
-        <div class="grid grid-2" id="embedded-grid"></div>
-      </div>
-    </section>
-
-    <!-- ===== AI & Automation ===== -->
-    <section class="section" id="ai" aria-labelledby="ai-title">
-      <div class="container">
-        <div class="section-heading reveal">
-          <span class="section-kicker" data-i18n="sections.ai.kicker"></span>
-          <h2 id="ai-title"><span data-i18n="sections.ai.before"></span> <span class="gradient-text" data-i18n="sections.ai.accent"></span></h2>
-          <p class="section-subtitle" data-i18n="sections.ai.subtitle"></p>
-        </div>
-        <div class="grid grid-2" id="ai-grid"></div>
-      </div>
-    </section>
-
-    <!-- ===== Web Development ===== -->
-    <section class="section section-alt" id="webdev" aria-labelledby="webdev-title">
-      <div class="container">
-        <div class="section-heading reveal">
-          <span class="section-kicker" data-i18n="sections.webdev.kicker"></span>
-          <h2 id="webdev-title"><span data-i18n="sections.webdev.before"></span> <span class="gradient-text" data-i18n="sections.webdev.accent"></span></h2>
-          <p class="section-subtitle" data-i18n="sections.webdev.subtitle"></p>
-        </div>
-        <div class="grid grid-2" id="webdev-grid"></div>
-      </div>
-    </section>
-
-    <!-- ===== Project Showcase ===== -->
-    <section class="section" id="projects" aria-labelledby="projects-title">
-      <div class="container">
-        <div class="section-heading reveal">
-          <span class="section-kicker" data-i18n="sections.projects.kicker"></span>
-          <h2 id="projects-title"><span data-i18n="sections.projects.before"></span> <span class="gradient-text" data-i18n="sections.projects.accent"></span></h2>
-          <p class="section-subtitle" data-i18n="sections.projects.subtitle"></p>
-        </div>
-        <div class="filter-bar reveal" role="group" data-i18n-aria="ui.filterLabel" aria-label="Filter projects" id="filter-bar">
-          <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true"><span data-i18n="ui.all">সব</span></button>
-          <button class="filter-btn" type="button" data-filter="electronics" aria-pressed="false"><span data-i18n="categories.electronics">ইলেকট্রনিক্স</span></button>
-          <button class="filter-btn" type="button" data-filter="ai" aria-pressed="false"><span data-i18n="categories.ai">এআই ও অটোমেশন</span></button>
-          <button class="filter-btn" type="button" data-filter="web" aria-pressed="false"><span data-i18n="categories.web">ওয়েব</span></button>
-        </div>
-        <div class="grid grid-3 project-grid" id="project-grid"></div>
-      </div>
-    </section>
-
-    <!-- ===== Photo Gallery ===== -->
-    <section class="section section-alt" id="gallery" aria-labelledby="gallery-title">
-      <div class="container">
-        <div class="section-heading reveal">
-          <span class="section-kicker" data-i18n="sections.gallery.kicker"></span>
-          <h2 id="gallery-title"><span data-i18n="sections.gallery.before"></span> <span class="gradient-text" data-i18n="sections.gallery.accent"></span></h2>
-          <p class="section-subtitle" data-i18n="sections.gallery.subtitle"></p>
-        </div>
-        <div class="gallery-grid" id="gallery-grid"></div>
-      </div>
-    </section>
-
-    <!-- ===== Education ===== -->
-    <section class="section" id="education" aria-labelledby="education-title">
-      <div class="container">
-        <div class="section-heading reveal">
-          <span class="section-kicker" data-i18n="sections.education.kicker"></span>
-          <h2 id="education-title"><span data-i18n="sections.education.before"></span> <span class="gradient-text" data-i18n="sections.education.accent"></span></h2>
-          <p class="section-subtitle" data-i18n="sections.education.subtitle"></p>
-        </div>
-        <div class="timeline" id="education-timeline"></div>
-      </div>
-    </section>
-
-    <!-- ===== Contact ===== -->
-    <section class="section section-alt contact" id="contact" aria-labelledby="contact-title">
-      <div class="container">
-        <div class="section-heading reveal">
-          <span class="section-kicker" data-i18n="sections.contact.kicker"></span>
-          <h2 id="contact-title"><span data-i18n="sections.contact.before"></span> <span class="gradient-text" data-i18n="sections.contact.accent"></span></h2>
-          <p class="section-subtitle" data-i18n="sections.contact.subtitle"></p>
-        </div>
-        <div class="contact-grid">
-          <div class="contact-card reveal" id="email-card">
-            <div class="contact-icon" aria-hidden="true">✉️</div>
-            <h3 id="contact-email-title"></h3>
-            <p id="contact-email-desc"></p>
-            <a class="contact-link" id="contact-email" href="#" hidden></a>
+          <div>
+            <p data-i18n="about.p1">আমি ইমরান রাফি, বাংলাদেশের একজন Electronics &amp; IoT Developer। ESP8266, Arduino আর C/C++ দিয়ে আমি স্মার্ট হোম ডিভাইস, IR কন্ট্রোল সিস্টেম আর Wi-Fi টুল বানাই — আর TypeScript/JavaScript দিয়ে সেগুলোর জন্য সুন্দর, ব্যবহারযোগ্য ওয়েব ইন্টারফেস তৈরি করি।</p>
+            <p data-i18n="about.p2">আমার বিশ্বাস, ভালো প্রজেক্ট মানে শুধু কোড নয় — সেটা বাস্তব সমস্যার সমাধান। তাই আমি স্থানীয় দোকানের জন্য POS ও ইনভেন্টরি সিস্টেম, ঘরের জন্য স্মার্ট IR রিমোট, আর ESP ডেভেলপারদের জন্য অনলাইন ফার্মওয়্যার কম্পাইলারের মতো কাজ করি।</p>
+            <ul class="facts">
+              <li><strong data-i18n="about.f1k">নাম:</strong> <span data-i18n="about.f1v">ইমরান রাফি (Imran Rafi)</span></li>
+              <li><strong data-i18n="about.f2k">পরিচয়:</strong> <span data-i18n="about.f2v">Electronics &amp; IoT Developer</span></li>
+              <li><strong data-i18n="about.f3k">অবস্থান:</strong> <span data-i18n="about.f3v">বাংলাদেশ</span></li>
+              <li><strong data-i18n="about.f4k">আগ্রহ:</strong> <span data-i18n="about.f4v">ESP8266, স্মার্ট হোম, IR কন্ট্রোল, ওয়েব অ্যাপ</span></li>
+              <li><strong data-i18n="about.f5k">GitHub:</strong> <a href="https://github.com/ROVIXANE">@ROVIXANE</a></li>
+            </ul>
           </div>
-          <div class="contact-card reveal">
-            <div class="contact-icon" aria-hidden="true">🌍</div>
-            <h3 id="contact-social-title"></h3>
-            <p id="contact-social-desc"></p>
-            <div class="social-grid" id="contact-socials"></div>
-          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills -->
+    <section id="skills" aria-labelledby="skillsTitle">
+      <div class="container">
+        <h2 id="skillsTitle" data-i18n="skills.title">দক্ষতা</h2>
+        <p class="section-sub" data-i18n="skills.sub">যেসব টেকনোলজি দিয়ে আমি নিয়মিত কাজ করি।</p>
+        <div class="skill-groups">
+          <article class="skill-card">
+            <h3 data-i18n="skills.g1">⚡ ইলেকট্রনিক্স ও এমবেডেড</h3>
+            <ul class="chips"><li>ESP8266</li><li>C</li><li>C++</li><li>Arduino</li><li>IR Remote</li><li>Wi-Fi</li><li>FTP</li></ul>
+          </article>
+          <article class="skill-card">
+            <h3 data-i18n="skills.g2">💻 ওয়েব ও সফটওয়্যার</h3>
+            <ul class="chips"><li>TypeScript</li><li>JavaScript</li><li>HTML</li><li>CSS</li><li>Supabase</li><li>React</li></ul>
+          </article>
+          <article class="skill-card">
+            <h3 data-i18n="skills.g3">🛠️ টুলস</h3>
+            <ul class="chips"><li>Git</li><li>GitHub</li><li>GitHub Actions</li><li>GitHub Pages</li><li>PlatformIO</li><li>VS Code</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section id="projects" aria-labelledby="projectsTitle">
+      <div class="container">
+        <h2 id="projectsTitle" data-i18n="projects.title">প্রজেক্ট</h2>
+        <p class="section-sub" data-i18n="projects.sub">আমার সেরা কাজগুলো — সবই ওপেন সোর্স, GitHub-এ দেখতে পারবেন।</p>
+        <div class="projects">
+          <article class="project">
+            <h3>ROVIXANE-IR</h3>
+            <p data-i18n="projects.p1">ESP8266-ভিত্তিক ওপেন-সোর্স স্মার্ট ইনফ্রারেড কন্ট্রোল প্ল্যাটফর্ম — ফোনের ব্রাউজার থেকে টিভি, এসি, ফ্যান নিয়ন্ত্রণ করুন, কাস্টম রিমোট, IR লার্নিং আর ফার্মওয়্যার আপডেট সহ।</p>
+            <ul class="tags"><li>C</li><li>ESP8266</li><li>IoT</li></ul>
+            <a href="https://github.com/ROVIXANE/ROVIXANE-IR">GitHub →</a>
+          </article>
+          <article class="project">
+            <h3>macintosh-bd-pos</h3>
+            <p data-i18n="projects.p2">Macintosh BD ল্যাপটপ স্টোরের জন্য POS ও ইনভেন্টরি সিস্টেম — বিক্রি, সিরিয়াল-ভিত্তিক স্টক, কাস্টমার, সাপ্লায়ার, রিটার্ন, ওয়ারেন্টি আর রিপোর্ট — বাংলা/ইংরেজি সহ।</p>
+            <ul class="tags"><li>TypeScript</li><li>React</li><li>Supabase</li></ul>
+            <a href="https://github.com/ROVIXANE/macintosh-bd-pos">GitHub →</a>
+          </article>
+          <article class="project">
+            <h3>rovixane-forge</h3>
+            <p data-i18n="projects.p3">ESP8266 ও ESP32-এর জন্য ফ্রি, ওপেন-সোর্স অনলাইন ফার্মওয়্যার ডেভেলপমেন্ট প্ল্যাটফর্ম — ব্রাউজারেই কোড লিখুন, GitHub Actions দিয়ে কম্পাইল করুন, ফার্মওয়্যার ডাউনলোড করুন।</p>
+            <ul class="tags"><li>TypeScript</li><li>React</li><li>ESP32</li></ul>
+            <a href="https://github.com/ROVIXANE/rovixane-forge">GitHub →</a>
+          </article>
+          <article class="project">
+            <h3>Esp8266-wifi-ftp</h3>
+            <p data-i18n="projects.p4">NodeMCU ESP8266-এ Wi-Fi FTP সার্ভার — USB ছাড়াই Wi-Fi দিয়ে ফাইল আপলোড/ডাউনলোড, SSD1306 OLED ডিসপ্লেতে স্ট্যাটাস।</p>
+            <ul class="tags"><li>C++</li><li>ESP8266</li><li>Arduino</li></ul>
+            <a href="https://github.com/ROVIXANE/Esp8266-wifi-ftp-">GitHub →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gallery -->
+    <section id="gallery" aria-labelledby="galleryTitle">
+      <div class="container">
+        <h2 id="galleryTitle" data-i18n="gallery.title">গ্যালারি</h2>
+        <p class="section-sub" data-i18n="gallery.sub">আমার কিছু মুহূর্ত — ছবিতে ক্লিক করলে বড় করে দেখতে পারবেন, কীবোর্ডের ← → দিয়ে পরের ছবিতে যান, Esc দিয়ে বন্ধ করুন।</p>
+        <div class="gallery" id="galleryGrid">
+          <figure><button type="button" data-index="0" aria-label="ছবি ১ বড় করে দেখুন"><img src="assets/photo-01.jpg" alt="ইমরান রাফি — অন্ধকারে নাটকীয় আলোয়" loading="lazy" width="1150" height="2048"></button><figcaption data-i18n="gallery.c1">নাটকীয় আলোয় — প্রোফাইল ছবি</figcaption></figure>
+          <figure><button type="button" data-index="1" aria-label="ছবি ২ বড় করে দেখুন"><img src="assets/photo-02.jpg" alt="ইমরান রাফি — বাইরে, প্যাটার্নের শার্ট পরে" loading="lazy" width="1153" height="2048"></button><figcaption data-i18n="gallery.c2">বাইরে, প্যাটার্নের শার্টে</figcaption></figure>
+          <figure><button type="button" data-index="2" aria-label="ছবি ৩ বড় করে দেখুন"><img src="assets/photo-03.jpg" alt="ইমরান রাফি বন্ধুর সাথে বাইরে" loading="lazy" width="1200" height="1600"></button><figcaption data-i18n="gallery.c3">বন্ধুর সাথে, বাইরে</figcaption></figure>
+          <figure><button type="button" data-index="3" aria-label="ছবি ৪ বড় করে দেখুন"><img src="assets/photo-04.jpg" alt="ইমরান রাফি একটি ছোট শিশুর সাথে" loading="lazy" width="1200" height="1600"></button><figcaption data-i18n="gallery.c4">ছোট্ট একজনের সাথে</figcaption></figure>
+          <figure><button type="button" data-index="4" aria-label="ছবি ৫ বড় করে দেখুন"><img src="assets/photo-05.jpg" alt="ইমরান রাফি — সানগ্লাস পরে, ডোরাকাটা পোলো শার্টে" loading="lazy" width="1152" height="1536"></button><figcaption data-i18n="gallery.c5">সানগ্লাসে, ডোরাকাটা পোলোতে</figcaption></figure>
+          <figure><button type="button" data-index="5" aria-label="ছবি ৬ বড় করে দেখুন"><img src="assets/photo-06.jpg" alt="ইমরান রাফি — নদীর ধারে, চেক শার্ট পরে" loading="lazy" width="1153" height="2048"></button><figcaption data-i18n="gallery.c6">নদীর ধারে, বিকেলের আলোয়</figcaption></figure>
+          <figure><button type="button" data-index="6" aria-label="ছবি ৭ বড় করে দেখুন"><img src="assets/photo-07.jpg" alt="ইমরান রাফি বন্ধুর সাথে নদীর ধারে" loading="lazy" width="1200" height="900"></button><figcaption data-i18n="gallery.c7">বন্ধুর সাথে নদীর ধারে</figcaption></figure>
+          <figure><button type="button" data-index="7" aria-label="ছবি ৮ বড় করে দেখুন"><img src="assets/photo-08.jpg" alt="ইমরান রাফি — গোলাপি পাঞ্জাবি পরে, গাছের নিচে হাসিমুখে" loading="lazy" width="1200" height="1600"></button><figcaption data-i18n="gallery.c8">গোলাপি পাঞ্জাবিতে, হাসিমুখে</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" aria-labelledby="contactTitle">
+      <div class="container">
+        <h2 id="contactTitle" data-i18n="contact.title">যোগাযোগ</h2>
+        <p class="section-sub" data-i18n="contact.sub">প্রজেক্ট, সহযোগিতা বা যেকোনো প্রশ্ন — লিখুন, আমি উত্তর দেবো।</p>
+        <div class="contact-cards">
+          <article class="contact-card">
+            <h3>📧 <span data-i18n="contact.email">ইমেইল</span></h3>
+            <p>rmd734412@gmail.com</p>
+            <a href="mailto:rmd734412@gmail.com" data-i18n="contact.emailCta">ইমেইল পাঠান →</a>
+          </article>
+          <article class="contact-card">
+            <h3>📘 Facebook</h3>
+            <p>facebook.com — Imran Rafi</p>
+            <a href="https://www.facebook.com/share/1GBQdCqDeM/" data-i18n="contact.fbCta">Facebook-এ দেখুন →</a>
+          </article>
+          <article class="contact-card">
+            <h3>💻 GitHub</h3>
+            <p>@ROVIXANE</p>
+            <a href="https://github.com/ROVIXANE" data-i18n="contact.ghCta">GitHub প্রোফাইল →</a>
+          </article>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>© <span id="year">2026</span> <span id="footer-copyright">Imran Rafi</span>. <span data-i18n="sections.footer.rights">সর্বস্বত্ব সংরক্ষিত</span></p>
-      <p class="footer-note" id="footer-note"></p>
+  <footer>
+    <div class="container">
+      <span>© <span id="year">2026</span> Imran Rafi · ROVIXANE</span>
+      <span data-i18n="footer.note">“আমি শুধু কোড লিখি না — বাস্তবে কাজ করে এমন জিনিস বানাই।”</span>
     </div>
   </footer>
 
-  <button class="back-to-top" id="back-to-top" type="button" data-i18n-aria="ui.backToTop" aria-label="উপরে যান" data-i18n-title="ui.backToTop" title="উপরে যান">↑</button>
-
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
-    <button class="lightbox-close" id="lightbox-close" type="button" data-i18n-aria="ui.close" aria-label="বন্ধ করুন">×</button>
-    <figure class="lightbox-figure">
-      <img id="lightbox-img" src="assets/gallery-1.svg" alt="">
-      <figcaption id="lightbox-caption"></figcaption>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="ছবি দেখুন">
+    <button class="lb-btn lb-close" id="lbClose" type="button" aria-label="বন্ধ করুন">✕</button>
+    <button class="lb-btn lb-prev" id="lbPrev" type="button" aria-label="আগের ছবি">‹</button>
+    <button class="lb-btn lb-next" id="lbNext" type="button" aria-label="পরের ছবি">›</button>
+    <figure>
+      <img id="lbImg" src="assets/photo-01.jpg" alt="">
+      <figcaption id="lbCaption"></figcaption>
     </figure>
   </div>
+
+  <script src="js/main.js"></script>
 </body>
 </html>
