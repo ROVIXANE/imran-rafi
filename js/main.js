@@ -439,35 +439,45 @@ document.addEventListener("DOMContentLoaded", function () {
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
-  // Gallery click: a single click opens the lightbox, but three fast
-  // clicks on the same photo open the admin prompt instead. The lightbox
-  // waits 280ms so a triple-click is never swallowed by it opening first.
-  var galClicks = 0, galTimer = null, galPending = -1;
+  // Gallery triple-click: a single click opens the lightbox, but three
+  // fast clicks on the same photo open the admin prompt instead. Clicks
+  // are counted wherever they land — on the gallery button OR on the
+  // lightbox the first click opened — and the counter resets after 700ms
+  // without a click, so normal browsing never triggers it.
+  var galClicks = 0, galTimer = null, galReset = null, galPending = -1;
+  function galCount(i) {
+    galClicks++;
+    galPending = i;
+    if (galReset) clearTimeout(galReset);
+    galReset = setTimeout(function () { galClicks = 0; }, 700);
+    if (galClicks >= 3) {
+      galClicks = 0;
+      if (galTimer) { clearTimeout(galTimer); galTimer = null; }
+      if (galReset) { clearTimeout(galReset); galReset = null; }
+      if (lb.classList.contains("open")) close();
+      showAdminPrompt();
+      return true;
+    }
+    return false;
+  }
   document.querySelectorAll("#galleryGrid button").forEach(function (b) {
     b.addEventListener("click", function () {
       var i = parseInt(b.getAttribute("data-index"), 10);
-      galClicks++;
-      galPending = i;
-      if (galClicks >= 3) {
-        galClicks = 0;
-        if (galTimer) clearTimeout(galTimer);
-        galTimer = null;
-        if (lb.classList.contains("open")) close();
-        showAdminPrompt();
-        return;
-      }
+      if (galCount(i)) return;
       if (galTimer) clearTimeout(galTimer);
-      galTimer = setTimeout(function () {
-        galTimer = null;
-        galClicks = 0;
-        open(galPending);
-      }, 280);
+      galTimer = setTimeout(function () { galTimer = null; open(galPending); }, 280);
     });
+  });
+  lbImg.addEventListener("click", function () { galCount(idx); });
+  lb.addEventListener("click", function (e) {
+    if (e.target === lb) {
+      if (galCount(idx)) return;
+      close();
+    }
   });
   document.getElementById("lbClose").addEventListener("click", close);
   document.getElementById("lbPrev").addEventListener("click", function () { show(idx - 1); });
   document.getElementById("lbNext").addEventListener("click", function () { show(idx + 1); });
-  lb.addEventListener("click", function (e) { if (e.target === lb) close(); });
   document.addEventListener("keydown", function (e) {
     if (!lb.classList.contains("open")) return;
     if (e.key === "Escape") close();
