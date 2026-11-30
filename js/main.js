@@ -149,6 +149,26 @@ document.addEventListener("DOMContentLoaded", function () {
   var year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 
+  // Scroll reveal animations — staggered, professional fade-up
+  var revealEls = document.querySelectorAll(".skill-card, .project, .contact-card, .gallery figure, section h2, .section-sub");
+  revealEls.forEach(function (el, i) {
+    el.classList.add("reveal");
+    // stagger within each parent group
+    var siblings = el.parentElement ? el.parentElement.querySelectorAll(".reveal") : [];
+    var pos = Array.prototype.indexOf.call(siblings, el);
+    el.style.transitionDelay = ((pos % 4) * 90) + "ms";
+  });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { entry.target.classList.add("visible"); io.unobserve(entry.target); }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    revealEls.forEach(function (el) { io.observe(el); });
+  } else {
+    revealEls.forEach(function (el) { el.classList.add("visible"); });
+  }
+
   // Lightbox
   var lb = document.getElementById("lightbox");
   var lbImg = document.getElementById("lbImg");
