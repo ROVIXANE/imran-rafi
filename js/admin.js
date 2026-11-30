@@ -99,9 +99,24 @@ var PHOTO_FILES = [
 ];
 
 /* ---- state ---- */
-var overrides = { bn: {}, links: {}, photos: {} };
-var newPhotoData = {}; // file -> { dataUrl, mime }
+var overrides = { bn: {}, links: {}, photos: {}, photoTargets: {} };
+var newPhotoData = {}; // target file -> { dataUrl, mime, name, slot }
 var loginTries = 0;
+/* GIF / PNG / WebP support: a photo slot keeps its number (photo-01)
+   but its file extension follows the uploaded file, so an animated GIF
+   is published as assets/photo-01.gif (not as a .jpg with GIF bytes),
+   and every reference to it is updated. */
+var ALLOWED_PHOTO_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+function photoExtFor(file) {
+  var t = (file.type || "").toLowerCase();
+  if (t === "image/gif" || /\.gif$/i.test(file.name || "")) return "gif";
+  if (t === "image/png" || /\.png$/i.test(file.name || "")) return "png";
+  if (t === "image/webp" || /\.webp$/i.test(file.name || "")) return "webp";
+  return "jpg";
+}
+function targetFileFor(slotFile, file) {
+  return slotFile.replace(/\.(jpg|jpeg|png|gif|webp)$/i, "." + photoExtFor(file));
+}
 
 function loadOverrides() {
   try {
@@ -111,6 +126,7 @@ function loadOverrides() {
       if (o.bn) overrides.bn = o.bn;
       if (o.links) overrides.links = o.links;
       if (o.photos) overrides.photos = o.photos;
+      if (o.photoTargets) overrides.photoTargets = o.photoTargets;
       if (o.theme) currentThemeSlug = o.theme;
     }
   } catch (e) {}
@@ -124,6 +140,9 @@ function linkVal(id) {
   return (overrides.links && overrides.links[id] !== undefined) ? overrides.links[id] : (d ? d.value : "");
 }
 function photoSrc(file) {
+  var hit = null;
+  Object.keys(newPhotoData).forEach(function (k) { if (newPhotoData[k].slot === file) hit = newPhotoData[k].dataUrl; });
+  if (hit) return hit;
   return (overrides.photos && overrides.photos[file]) || file;
 }
 
@@ -203,8 +222,8 @@ function renderPhotos() {
     return '<div class="photo-row">' +
       '<img src="' + esc(photoSrc(p.file)) + '" alt="' + esc(p.label) + '" data-photo-preview="' + p.file + '">' +
       '<div class="photo-info"><strong>' + esc(p.label) + " — " + esc(p.use) + "</strong>" +
-      '<small>' + esc(p.file) + "</small>" +
-      '<label class="file-btn">নতুন ছবি বেছে নিন<input type="file" accept="image/*" data-photo-file="' + p.file + '" hidden></label>' +
+      '<small>' + esc(photoTargetLabel(p.file)) + " · JPG, PNG, GIF (অ্যানিমেটেড), WebP — সব চলবে</small>" +
+      '<label class="file-btn">নতুন ছবি / GIF বেছে নিন<input type="file" accept="image/jpeg,image/png,image/gif,image/webp" data-photo-file="' + p.file + '" hidden></label>' +
       '<button type="button" class="mini-btn" data-photo-reset="' + p.file + '">আগের ছবিতে ফিরুন</button></div>' +
       "</div>";
   }).join("");
@@ -212,13 +231,23 @@ function renderPhotos() {
     inp.addEventListener("change", function () {
       var file = inp.files && inp.files[0];
       if (!file) return;
-      var key = inp.getAttribute("data-photo-file");
+      if (ALLOWED_PHOTO_TYPES.indexOf((file.type || "").toLowerCase()) === -1 && !/\.(jpe?g|png|gif|webp)$/i.test(file.name || "")) {
+        setStatus("এই ফাইলটি ছবি নয়। JPG, PNG, GIF বা WebP ফাইল বেছে নিন।");
+        inp.value = "";
+        return;
+      }
+      var slot = inp.getAttribute("data-photo-file");
+      var target = targetFileFor(slot, file);
+      // drop any earlier pick for this slot with a different extension
+      Object.keys(newPhotoData).forEach(function (k) { if (newPhotoData[k].slot === slot) delete newPhotoData[k]; });
       var reader = new FileReader();
       reader.onload = function () {
-        newPhotoData[key] = { dataUrl: reader.result, mime: file.type || "image/jpeg", name: file.name };
-        var img = box.querySelector('[data-photo-preview="' + key + '"]');
+        newPhotoData[target] = { dataUrl: reader.result, mime: file.type || "image/jpeg", name: file.name, slot: slot };
+        var img = box.querySelector('[data-photo-preview="' + slot + '"]');
         if (img) img.src = reader.result;
-        setStatus("ছবি " + key + " বেছে নেওয়া হয়েছে — প্রিভিউ / প্রকাশ করুন।");
+        var kind = photoExtFor(file) === "gif" ? "অ্যানিমেটেড GIF" : photoExtFor(file).toUpperCase();
+        setStatus(kind + " বেছে নেওয়া হয়েছে — " + target + " হিসেবে প্রকাশ হবে। প্রিভিউ / প্রকাশ করুন।");
+        renderPhotos();
       };
       reader.readAsDataURL(file);
     });
@@ -226,12 +255,19 @@ function renderPhotos() {
   box.querySelectorAll("[data-photo-reset]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var key = btn.getAttribute("data-photo-reset");
-      delete newPhotoData[key];
+      Object.keys(newPhotoData).forEach(function (k) { if (newPhotoData[k].slot === key) delete newPhotoData[k]; });
       var img = box.querySelector('[data-photo-preview="' + key + '"]');
       if (img) img.src = key;
       setStatus(key + " আগের ছবিতে ফেরানো হয়েছে (এখনো সেভ হয়নি)।");
+      renderPhotos();
     });
   });
+}
+function photoTargetLabel(slotFile) {
+  var t = null;
+  Object.keys(newPhotoData).forEach(function (k) { if (newPhotoData[k].slot === slotFile) t = k; });
+  if (!t && overrides.photoTargets) t = overrides.photoTargets[slotFile];
+  return t && t !== slotFile ? slotFile + " → " + t : slotFile;
 }
 
 /* ---- collect + save ---- */
@@ -241,10 +277,18 @@ function collect() {
   var links = {};
   document.querySelectorAll("[data-link-id]").forEach(function (el) { links[el.getAttribute("data-link-id")] = el.value.trim(); });
   var photos = {};
-  Object.keys(newPhotoData).forEach(function (f) { photos[f] = newPhotoData[f].dataUrl; });
+  var photoTargets = {};
+  // preview overrides are keyed by SLOT (assets/photo-01.jpg) with a data URL,
+  // so main.js can apply them; the published file name lives in photoTargets.
+  Object.keys(newPhotoData).forEach(function (target) {
+    var d = newPhotoData[target];
+    photos[d.slot] = d.dataUrl;
+    photoTargets[d.slot] = target;
+  });
   // keep previously saved photos that were not re-picked
   Object.keys(overrides.photos || {}).forEach(function (f) { if (!photos[f]) photos[f] = overrides.photos[f]; });
-  return { bn: bn, links: links, photos: photos, theme: currentThemeSlug };
+  Object.keys(overrides.photoTargets || {}).forEach(function (f) { if (!photoTargets[f]) photoTargets[f] = overrides.photoTargets[f]; });
+  return { bn: bn, links: links, photos: photos, photoTargets: photoTargets, theme: currentThemeSlug };
 }
 function saveOverrides(showMsg) {
   overrides = collect();
@@ -294,9 +338,14 @@ function applyToHtml(html, ov, forPublish) {
     out = out.split(htmlEscape(t.value)).join(htmlEscape(nv));
     out = out.split(t.value).join(nv);
   });
-  // photos
+  // photos — published file names follow the uploaded type (GIF stays GIF)
+  var targets = (ov && ov.photoTargets) || {};
+  Object.keys(targets).forEach(function (slot) {
+    var target = targets[slot];
+    if (target && target !== slot) out = out.split(slot).join(target);
+  });
   if (forPublish) {
-    // file names stay the same — the files themselves are uploaded separately
+    // file names are updated above; the files themselves are uploaded separately
   } else {
     Object.keys(ov.photos || {}).forEach(function (f) {
       out = out.split('src="' + f + '"').join('src="' + ov.photos[f] + '"');
@@ -313,6 +362,12 @@ function applyToMainJs(js, ov) {
     var nv = ov.bn[t.key];
     if (nv === undefined || nv === t.value) return;
     out = out.split('"' + jsEscape(t.value) + '"').join('"' + jsEscape(nv) + '"');
+  });
+  // photo file names (e.g. a slot published as GIF) — lightbox PHOTOS array
+  var targets = (ov && ov.photoTargets) || {};
+  Object.keys(targets).forEach(function (slot) {
+    var target = targets[slot];
+    if (target && target !== slot) out = out.split('"' + slot + '"').join('"' + target + '"');
   });
   return out;
 }
@@ -355,6 +410,12 @@ async function ghPut(token, path, b64content, message, sha) {
     throw new Error(path + " আপলোড হয়নি (" + r.status + "): " + t.slice(0, 200));
   }
   return r.json();
+}
+async function ghDelete(token, path) {
+  var sha = await ghGetSha(token, path);
+  if (!sha) return false;
+  var r = await fetch("https://api.github.com/repos/" + REPO_OWNER + "/" + REPO_NAME + "/contents/" + path, { method: "DELETE", headers: ghHeaders(token), body: JSON.stringify({ message: "Remove old " + path + " (replaced by GIF/other format)", sha: sha, branch: "main" }) });
+  return r.ok;
 }
 async function checkToken() {
   var token = document.getElementById("ghToken").value.trim();
@@ -414,7 +475,14 @@ async function publishToGitHub() {
       var b64 = newPhotoData[f].dataUrl.split(",")[1];
       var shaP = await ghGetSha(token, f);
       await ghPut(token, f, b64, "Update " + f + " via admin panel", shaP);
-      say("✓ " + f + " আপলোড হয়েছে");
+      say("✓ " + f + " আপলোড হয়েছে" + (newPhotoData[f].mime === "image/gif" ? " (অ্যানিমেটেড GIF)" : ""));
+      // if the extension changed (e.g. JPG -> GIF), remove the old file
+      var slot = newPhotoData[f].slot;
+      if (slot && slot !== f) {
+        try {
+          if (await ghDelete(token, slot)) say("• পুরনো " + slot + " মুছে ফেলা হয়েছে");
+        } catch (e) { /* old file cleanup is best-effort */ }
+      }
     }
     if (!photoFiles.length) say("• কোনো নতুন ছবি ছিল না");
     say("\nসব শেষ! ১–২ মিনিট পরে https://rovixane.github.io/imran-rafi/ রিফ্রেশ করে দেখুন।");
