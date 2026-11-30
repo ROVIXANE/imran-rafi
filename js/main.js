@@ -172,10 +172,18 @@ function applyAdminOverrides(lang) {
   // Bengali text overrides (applied after the i18n dict, only in bn)
   // Captions are the exception: the caption the user writes in the admin
   // panel is shown in BOTH languages, in the grid and in the lightbox.
+  // A caption can also be hidden per photo (admin: "ক্যাপশন লুকান").
   if (o.bn) {
     document.querySelectorAll("#galleryGrid figcaption").forEach(function (el, i) {
       var v = o.bn["gallery.c" + (i + 1)];
       if (typeof v === "string" && v.length) el.textContent = v;
+    });
+  }
+  if (o.captionHidden) {
+    document.querySelectorAll("#galleryGrid figcaption").forEach(function (el, i) {
+      var hidden = !!o.captionHidden[String(i + 1)];
+      el.classList.toggle("caption-hidden", hidden);
+      el.style.display = hidden ? "none" : "";
     });
   }
   if (lang === "bn" && o.bn) {
@@ -399,9 +407,11 @@ document.addEventListener("DOMContentLoaded", function () {
   var idx = 0, lastFocus = null;
 
   function captionFor(i) {
+    // A hidden caption stays hidden in the lightbox too.
+    var caps = document.querySelectorAll("#galleryGrid figcaption");
+    if (caps[i] && caps[i].classList.contains("caption-hidden")) return "";
     // The caption shown under the photo in the grid is the source of truth —
     // it already includes any admin override, in both languages.
-    var caps = document.querySelectorAll("#galleryGrid figcaption");
     if (caps[i] && caps[i].textContent.trim()) return caps[i].textContent.trim();
     var ov = adminOverrideText(currentLang(), "gallery.c" + (i + 1));
     if (ov) return ov;
@@ -413,7 +423,8 @@ document.addEventListener("DOMContentLoaded", function () {
     var p = PHOTOS[idx];
     lbImg.src = p.src;
     lbImg.alt = currentLang() === "en" ? p.altEn : p.altBn;
-    lbCaption.textContent = (idx + 1) + " / " + PHOTOS.length + " — " + captionFor(idx);
+    var cap = captionFor(idx);
+    lbCaption.textContent = (idx + 1) + " / " + PHOTOS.length + (cap ? " — " + cap : "");
   }
   function open(i) {
     lastFocus = document.activeElement;
@@ -441,6 +452,26 @@ document.addEventListener("DOMContentLoaded", function () {
     if (e.key === "ArrowLeft") show(idx - 1);
     if (e.key === "ArrowRight") show(idx + 1);
   });
+
+  // Secret entry: triple-click ANY photo (hero, about, or gallery) to
+  // open the admin password prompt. On gallery photos the lightbox may
+  // flash open on the first click — it is closed when the prompt opens.
+  function wireTripleClick(el) {
+    var count = 0, timer = null;
+    el.addEventListener("click", function () {
+      count++;
+      if (count >= 3) {
+        count = 0;
+        if (timer) clearTimeout(timer);
+        if (lb.classList.contains("open")) close();
+        showAdminPrompt();
+      } else {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () { count = 0; }, 700);
+      }
+    });
+  }
+  document.querySelectorAll(".hero-photo, .about-photo, #galleryGrid figure").forEach(wireTripleClick);
 
   // Hidden entry: Ctrl+Shift+A (or Cmd+Shift+A) opens a password prompt.
   // No visible link to the panel exists anywhere on this page.

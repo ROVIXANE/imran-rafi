@@ -99,7 +99,7 @@ var PHOTO_FILES = [
 ];
 
 /* ---- state ---- */
-var overrides = { bn: {}, links: {}, photos: {}, photoTargets: {} };
+var overrides = { bn: {}, links: {}, photos: {}, photoTargets: {}, captionHidden: {} };
 var newPhotoData = {}; // target file -> { dataUrl, mime, name, slot }
 var loginTries = 0;
 /* GIF / PNG / WebP support: a photo slot keeps its number (photo-01)
@@ -127,6 +127,7 @@ function loadOverrides() {
       if (o.links) overrides.links = o.links;
       if (o.photos) overrides.photos = o.photos;
       if (o.photoTargets) overrides.photoTargets = o.photoTargets;
+      if (o.captionHidden) overrides.captionHidden = o.captionHidden;
       if (o.theme) currentThemeSlug = o.theme;
     }
   } catch (e) {}
@@ -223,6 +224,7 @@ function renderPhotos() {
       '<img src="' + esc(photoSrc(p.file)) + '" alt="' + esc(p.label) + '" data-photo-preview="' + p.file + '">' +
       '<div class="photo-info"><strong>' + esc(p.label) + " — " + esc(p.use) + "</strong>" +
       '<small>' + esc(photoTargetLabel(p.file)) + " · JPG, PNG, GIF (অ্যানিমেটেড), WebP — সব চলবে</small>" +
+      '<label style="display:flex;align-items:center;gap:8px;font-weight:600;margin:8px 0"><input type="checkbox" data-caption-hide="' + (i + 1) + '"' + (overrides.captionHidden && overrides.captionHidden[String(i + 1)] ? " checked" : "") + '> এই ছবির ক্যাপশন লুকান (ছবি থাকবে, লেখা থাকবে না)</label>' +
       '<label class="file-btn">নতুন ছবি / GIF বেছে নিন<input type="file" accept="image/jpeg,image/png,image/gif,image/webp" data-photo-file="' + p.file + '" hidden></label>' +
       '<button type="button" class="mini-btn" data-photo-reset="' + p.file + '">আগের ছবিতে ফিরুন</button></div>' +
       "</div>";
@@ -288,7 +290,15 @@ function collect() {
   // keep previously saved photos that were not re-picked
   Object.keys(overrides.photos || {}).forEach(function (f) { if (!photos[f]) photos[f] = overrides.photos[f]; });
   Object.keys(overrides.photoTargets || {}).forEach(function (f) { if (!photoTargets[f]) photoTargets[f] = overrides.photoTargets[f]; });
-  return { bn: bn, links: links, photos: photos, photoTargets: photoTargets, theme: currentThemeSlug };
+  var captionHidden = {};
+  document.querySelectorAll("[data-caption-hide]").forEach(function (cb) {
+    if (cb.checked) captionHidden[cb.getAttribute("data-caption-hide")] = true;
+  });
+  // keep previously saved hidden captions whose checkbox is not on this page
+  Object.keys(overrides.captionHidden || {}).forEach(function (k) {
+    if (captionHidden[k] === undefined && !document.querySelector('[data-caption-hide="' + k + '"]')) captionHidden[k] = overrides.captionHidden[k];
+  });
+  return { bn: bn, links: links, photos: photos, photoTargets: photoTargets, captionHidden: captionHidden, theme: currentThemeSlug };
 }
 function saveOverrides(showMsg) {
   overrides = collect();
@@ -343,6 +353,19 @@ function applyToHtml(html, ov, forPublish) {
   Object.keys(targets).forEach(function (slot) {
     var target = targets[slot];
     if (target && target !== slot) out = out.split(slot).join(target);
+  });
+  // hidden captions — add class="caption-hidden" to the matching figcaption
+  var hiddenCaps = (ov && ov.captionHidden) || {};
+  Object.keys(hiddenCaps).forEach(function (num) {
+    if (!hiddenCaps[num]) return;
+    var n = parseInt(num, 10);
+    var seen = 0;
+    out = out.replace(/<figcaption([^>]*)>/g, function (m, attrs) {
+      seen++;
+      if (seen !== n) return m;
+      if (/class=/.test(attrs)) return "<figcaption" + attrs.replace(/class="([^"]*)"/, 'class="$1 caption-hidden"') + ">";
+      return '<figcaption class="caption-hidden"' + attrs + ">";
+    });
   });
   if (forPublish) {
     // file names are updated above; the files themselves are uploaded separately
@@ -586,7 +609,7 @@ document.addEventListener("DOMContentLoaded", function () {
   document.getElementById("clearAllBtn").addEventListener("click", function () {
     if (!confirm("সব পরিবর্তন মুছে আগের লেখা/লিংক/ছবিতে ফিরতে চান?")) return;
     try { localStorage.removeItem(OVERRIDES_KEY); } catch (e) {}
-    overrides = { bn: {}, links: {}, photos: {}, photoTargets: {} };
+    overrides = { bn: {}, links: {}, photos: {}, photoTargets: {}, captionHidden: {} };
     newPhotoData = {};
     renderAll();
     setStatus("সব পরিবর্তন মোছা হয়েছে। মূল সাইট এখন আগের মতো দেখাবে।");

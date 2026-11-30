@@ -346,6 +346,7 @@ header.scrolled{box-shadow:0 8px 30px var(--shadow-color)}
 .brand{font-family:"Noto Serif Bengali",serif; font-weight:800; font-size:21px; color:var(--text)}
 .brand span{background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent}
 .nav nav{display:flex; gap:4px; flex-wrap:wrap}
+.nav nav.open{display:flex}
 .nav nav a{color:var(--muted); padding:8px 12px; border-radius:999px; font-size:15px; font-weight:600}
 .nav nav a:hover{color:var(--accent); background:var(--accent-soft); text-decoration:none}
 .lang-btn{border:1px solid var(--border); background:var(--surface); color:var(--text); padding:8px 16px; border-radius:999px; cursor:pointer; font:inherit; font-size:15px; font-weight:700}
@@ -453,6 +454,7 @@ h2.visible::after{transform:scaleX(1)}
 .gallery img{width:100%; height:auto; display:block; transition:transform .6s cubic-bezier(.22,1,.36,1)}
 .gallery figure:hover img{transform:scale(1.06)}
 .gallery figcaption{padding:12px 14px; font-size:14px; color:var(--muted); font-weight:600}
+.gallery figcaption.caption-hidden{display:none}
 .gallery button{all:unset; display:block; width:100%; cursor:pointer}
 .gallery button:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
 /* Lightbox */
@@ -502,6 +504,10 @@ footer .container{display:flex; justify-content:space-between; gap:16px; flex-wr
   .gallery{columns:2}
   .contact-cards{grid-template-columns:1fr}
   .menu-btn{display:block}
+  .brand{font-size:17px; white-space:nowrap}
+  .brand span{display:none}
+  .lang-btn{padding:7px 12px; font-size:14px}
+  .nav{gap:10px}
   .nav nav{display:none; position:absolute; top:66px; left:0; right:0; background:var(--surface); border-bottom:1px solid var(--border); flex-direction:column; padding:12px 20px 16px; box-shadow:var(--shadow)}
   .nav nav.open{display:flex}
   .nav nav a{padding:12px 10px; font-size:17px}
