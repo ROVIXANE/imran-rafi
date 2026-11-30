@@ -440,16 +440,17 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // Gallery triple-click: a single click opens the lightbox, but three
-  // fast clicks on the same photo open the admin prompt instead. Clicks
-  // are counted wherever they land — on the gallery button OR on the
-  // lightbox the first click opened — and the counter resets after 700ms
-  // without a click, so normal browsing never triggers it.
+  // clicks on the SAME photo open the admin prompt instead. Clicks are
+  // counted wherever they land — on the gallery button or anywhere inside
+  // the lightbox (photo, caption, backdrop) — and the counter resets
+  // after 900ms without a click, or when a different photo is clicked, so
+  // normal browsing never triggers it.
   var galClicks = 0, galTimer = null, galReset = null, galPending = -1;
   function galCount(i) {
+    if (i !== galPending) { galClicks = 0; galPending = i; }
     galClicks++;
-    galPending = i;
     if (galReset) clearTimeout(galReset);
-    galReset = setTimeout(function () { galClicks = 0; }, 700);
+    galReset = setTimeout(function () { galClicks = 0; galPending = -1; }, 900);
     if (galClicks >= 3) {
       galClicks = 0;
       if (galTimer) { clearTimeout(galTimer); galTimer = null; }
@@ -468,12 +469,12 @@ document.addEventListener("DOMContentLoaded", function () {
       galTimer = setTimeout(function () { galTimer = null; open(galPending); }, 280);
     });
   });
-  lbImg.addEventListener("click", function () { galCount(idx); });
+  // Any click inside the lightbox that is not on a control button counts
+  // toward the triple-click on the photo currently shown.
   lb.addEventListener("click", function (e) {
-    if (e.target === lb) {
-      if (galCount(idx)) return;
-      close();
-    }
+    if (e.target && e.target.closest && e.target.closest("button")) return;
+    if (galCount(idx)) return;
+    if (e.target === lb) close();
   });
   document.getElementById("lbClose").addEventListener("click", close);
   document.getElementById("lbPrev").addEventListener("click", function () { show(idx - 1); });
