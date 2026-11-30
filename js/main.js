@@ -439,8 +439,30 @@ document.addEventListener("DOMContentLoaded", function () {
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
+  // Gallery click: a single click opens the lightbox, but three fast
+  // clicks on the same photo open the admin prompt instead. The lightbox
+  // waits 280ms so a triple-click is never swallowed by it opening first.
+  var galClicks = 0, galTimer = null, galPending = -1;
   document.querySelectorAll("#galleryGrid button").forEach(function (b) {
-    b.addEventListener("click", function () { open(parseInt(b.getAttribute("data-index"), 10)); });
+    b.addEventListener("click", function () {
+      var i = parseInt(b.getAttribute("data-index"), 10);
+      galClicks++;
+      galPending = i;
+      if (galClicks >= 3) {
+        galClicks = 0;
+        if (galTimer) clearTimeout(galTimer);
+        galTimer = null;
+        if (lb.classList.contains("open")) close();
+        showAdminPrompt();
+        return;
+      }
+      if (galTimer) clearTimeout(galTimer);
+      galTimer = setTimeout(function () {
+        galTimer = null;
+        galClicks = 0;
+        open(galPending);
+      }, 280);
+    });
   });
   document.getElementById("lbClose").addEventListener("click", close);
   document.getElementById("lbPrev").addEventListener("click", function () { show(idx - 1); });
@@ -453,9 +475,9 @@ document.addEventListener("DOMContentLoaded", function () {
     if (e.key === "ArrowRight") show(idx + 1);
   });
 
-  // Secret entry: triple-click ANY photo (hero, about, or gallery) to
-  // open the admin password prompt. On gallery photos the lightbox may
-  // flash open on the first click — it is closed when the prompt opens.
+  // Secret entry: triple-click the hero or about photo to open the admin
+  // password prompt. (Gallery photos have their own triple-click handler
+  // above, because a single click there opens the lightbox.)
   function wireTripleClick(el) {
     var count = 0, timer = null;
     el.addEventListener("click", function () {
@@ -471,7 +493,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     });
   }
-  document.querySelectorAll(".hero-photo, .about-photo, #galleryGrid figure").forEach(wireTripleClick);
+  document.querySelectorAll(".hero-photo, .about-photo").forEach(wireTripleClick);
 
   // Hidden entry: Ctrl+Shift+A (or Cmd+Shift+A) opens a password prompt.
   // No visible link to the panel exists anywhere on this page.
