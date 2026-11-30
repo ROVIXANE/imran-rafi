@@ -122,6 +122,92 @@ function currentLang() {
   try { return localStorage.getItem("imran-rafi-lang") || "bn"; } catch (e) { return "bn"; }
 }
 
+/* ---- Hidden admin overrides (localStorage preview) ----
+   Admin panel (admin.html) saves edits here; the main site applies
+   them on top of the built-in Bengali/English text. */
+var ADMIN_OVERRIDES_KEY = "imran-rafi-admin-overrides";
+function getAdminOverrides() {
+  try {
+    var raw = localStorage.getItem(ADMIN_OVERRIDES_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+function adminOverrideText(lang, key) {
+  var o = getAdminOverrides();
+  if (!o || !o.bn) return null;
+  if (lang !== "bn") return null;
+  var v = o.bn[key];
+  return (typeof v === "string" && v.length) ? v : null;
+}
+var ADMIN_LINK_MATCH = [
+  { id: "email", test: function (h) { return h.indexOf("mailto:") === 0; } },
+  { id: "facebook", test: function (h) { return h.indexOf("facebook.com") !== -1; } },
+  { id: "instagram", test: function (h) { return h.indexOf("instagram.com") !== -1; } },
+  { id: "whatsapp", test: function (h) { return h.indexOf("wa.me") !== -1; } },
+  { id: "github", test: function (h) { return h === "https://github.com/ROVIXANE" || h === "https://github.com/ROVIXANE/"; } },
+  { id: "project1", test: function (h) { return h.indexOf("ROVIXANE-IR") !== -1; } },
+  { id: "project2", test: function (h) { return h.indexOf("macintosh-bd-pos") !== -1; } },
+  { id: "project3", test: function (h) { return h.indexOf("rovixane-forge") !== -1; } },
+  { id: "project4", test: function (h) { return h.indexOf("Esp8266-wifi-ftp-") !== -1; } }
+];
+function applyAdminOverrides(lang) {
+  var o = getAdminOverrides();
+  if (!o) return;
+  // Bengali text overrides (applied after the i18n dict, only in bn)
+  if (lang === "bn" && o.bn) {
+    Object.keys(o.bn).forEach(function (k) {
+      var v = o.bn[k];
+      if (typeof v !== "string" || !v.length) return;
+      document.querySelectorAll('[data-i18n="' + k + '"]').forEach(function (el) { el.textContent = v; });
+    });
+    document.querySelectorAll("#galleryGrid figcaption").forEach(function (el, i) {
+      var v = o.bn["gallery.c" + (i + 1)];
+      if (typeof v === "string" && v.length) el.textContent = v;
+    });
+  }
+  // Link overrides (both languages)
+  if (o.links) {
+    document.querySelectorAll("a[href]").forEach(function (a) {
+      var h = a.getAttribute("href");
+      ADMIN_LINK_MATCH.forEach(function (m) {
+        if (m.test(h) && o.links[m.id]) {
+          if (m.id === "email") {
+            a.setAttribute("href", "mailto:" + o.links.email);
+            if (a.textContent.trim() === "" || a.textContent.indexOf("@") !== -1) a.textContent = o.links.email;
+          } else {
+            a.setAttribute("href", o.links[m.id]);
+          }
+        }
+      });
+    });
+    // Visible email text in the contact card
+    if (o.links.email) {
+      document.querySelectorAll(".contact-card p").forEach(function (p) {
+        if (p.textContent.indexOf("@") !== -1) p.textContent = o.links.email;
+      });
+    }
+    if (o.links.whatsapp) {
+      document.querySelectorAll(".contact-card p").forEach(function (p) {
+        if (/^0\d{10}$/.test(p.textContent.trim())) {
+          var m = o.links.whatsapp.match(/(\d{10,})$/);
+          if (m) p.textContent = "0" + m[1].slice(-10);
+        }
+      });
+    }
+  }
+  // Photo overrides (both languages) — keyed by file, e.g. assets/photo-01.jpg
+  if (o.photos) {
+    Object.keys(o.photos).forEach(function (file) {
+      var src = o.photos[file];
+      if (typeof src !== "string" || !src.length) return;
+      document.querySelectorAll('img[src="' + file + '"]').forEach(function (img) { img.src = src; });
+      PHOTOS.forEach(function (p) { if (p.src === file) p.src = src; });
+      var lb = document.getElementById("lbImg");
+      if (lb && lb.getAttribute("src") === file) lb.src = src;
+    });
+  }
+}
+
 function applyLang(lang) {
   var dict = I18N[lang] || I18N.bn;
   document.documentElement.lang = lang;
@@ -138,6 +224,7 @@ function applyLang(lang) {
     var k = "gallery.c" + (i + 1);
     if (dict[k] !== undefined) el.textContent = dict[k];
   });
+  applyAdminOverrides(lang);
   var btn = document.getElementById("langToggle");
   if (btn) btn.textContent = lang === "bn" ? "English" : "বাংলা";
   try { localStorage.setItem("imran-rafi-lang", lang); } catch (e) {}
@@ -246,6 +333,8 @@ document.addEventListener("DOMContentLoaded", function () {
   var idx = 0, lastFocus = null;
 
   function captionFor(i) {
+    var ov = adminOverrideText(currentLang(), "gallery.c" + (i + 1));
+    if (ov) return ov;
     var dict = I18N[currentLang()] || I18N.bn;
     return dict["gallery.c" + (i + 1)] || "";
   }
@@ -281,5 +370,62 @@ document.addEventListener("DOMContentLoaded", function () {
     if (e.key === "Escape") close();
     if (e.key === "ArrowLeft") show(idx - 1);
     if (e.key === "ArrowRight") show(idx + 1);
+  });
+
+  // Hidden entry: Ctrl+Shift+A (or Cmd+Shift+A) opens a password prompt.
+  // No visible link to the panel exists anywhere on this page.
+  var ADMIN_PASS = "7344";
+  var ADMIN_LOCK_KEY = "imran-rafi-admin-lock";
+  function adminLockedUntil() {
+    try { return parseInt(localStorage.getItem(ADMIN_LOCK_KEY) || "0", 10) || 0; } catch (e) { return 0; }
+  }
+  function showAdminPrompt() {
+    if (document.getElementById("adminPrompt")) return;
+    var overlay = document.createElement("div");
+    overlay.id = "adminPrompt";
+    overlay.style.cssText = "position:fixed;inset:0;background:rgba(43,33,24,.72);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px";
+    overlay.innerHTML = '<div style="background:#fffdf7;border:1px solid #e6d9bf;border-radius:20px;padding:28px;max-width:360px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.35)">' +
+      '<h3 style="margin:0 0 6px;font-family:serif">পাসওয়ার্ড দিন</h3>' +
+      '<p style="margin:0 0 16px;color:#6f5f4c;font-size:15px">এই পাতাটি শুধুমাত্র সাইটের মালিকের জন্য।</p>' +
+      '<input id="adminPassInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" style="width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #e6d9bf;border-radius:12px;font-size:18px;letter-spacing:6px;text-align:center">' +
+      '<p id="adminPassErr" style="color:#b91c1c;font-size:14px;min-height:20px;margin:8px 0 0"></p>' +
+      '<div style="display:flex;gap:10px;margin-top:12px"><button id="adminPassGo" type="button" style="flex:1;padding:12px;border:0;border-radius:999px;background:#c2410c;color:#fff;font-weight:700;cursor:pointer">খুলুন</button>' +
+      '<button id="adminPassCancel" type="button" style="flex:1;padding:12px;border:1px solid #e6d9bf;border-radius:999px;background:#fffdf7;cursor:pointer">বাতিল</button></div></div>';
+    document.body.appendChild(overlay);
+    var input = document.getElementById("adminPassInput");
+    var err = document.getElementById("adminPassErr");
+    var tries = 0;
+    function attempt() {
+      var now = Date.now();
+      if (now < adminLockedUntil()) {
+        err.textContent = "অনেকবার ভুল হয়েছে। ৬০ সেকেন্ড পরে আবার চেষ্টা করুন।";
+        return;
+      }
+      if (input.value === ADMIN_PASS) {
+        try { sessionStorage.setItem("imran-rafi-admin-unlocked", "1"); } catch (e) {}
+        window.location.href = "admin.html";
+      } else {
+        tries++;
+        input.value = "";
+        if (tries >= 3) {
+          try { localStorage.setItem(ADMIN_LOCK_KEY, String(Date.now() + 60000)); } catch (e) {}
+          err.textContent = "৩ বার ভুল হয়েছে। ৬০ সেকেন্ডের জন্য বন্ধ।";
+        } else {
+          err.textContent = "ভুল পাসওয়ার্ড। আর " + (3 - tries) + " বার চেষ্টা করতে পারবেন।";
+        }
+        input.focus();
+      }
+    }
+    document.getElementById("adminPassGo").addEventListener("click", attempt);
+    document.getElementById("adminPassCancel").addEventListener("click", function () { overlay.remove(); });
+    overlay.addEventListener("click", function (e) { if (e.target === overlay) overlay.remove(); });
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") attempt(); if (e.key === "Escape") overlay.remove(); });
+    input.focus();
+  }
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === "A" || e.key === "a")) {
+      e.preventDefault();
+      showAdminPrompt();
+    }
   });
 });
